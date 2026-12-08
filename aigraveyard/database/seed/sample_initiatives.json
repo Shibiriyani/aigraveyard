@@ -1,0 +1,428 @@
+{
+  "_notice": "ALL DATA IN THIS FILE IS FICTIONAL SAMPLE DATA. The organization, people, costs and benefits are invented for demonstration and do not describe any real company or real results.",
+  "organization": {
+    "name": "Northbridge Meridian Group (fictional)",
+    "industry": "Diversified services",
+    "is_sample": true
+  },
+  "initiatives": [
+    {
+      "name": "AI customer support assistant",
+      "department": "Customer Service",
+      "owner": "Sample Owner A",
+      "business_problem": "Tier-1 support tickets take a long time to resolve and peak volumes require temporary staff.",
+      "proposed_solution": "Retrieval-grounded chatbot that answers common questions from the help-centre knowledge base and hands off to agents.",
+      "existing_process": "All tickets are triaged and answered manually by agents.",
+      "expected_benefits": "Deflect a share of tier-1 tickets; shorter wait times.",
+      "technologies": [
+        "LLM API",
+        "Vector database",
+        "Helpdesk integration"
+      ],
+      "timeline_months": 4,
+      "data_availability": "Help-centre articles and two years of ticket history",
+      "technical_complexity": "Medium",
+      "regulatory_considerations": "Customer PII in tickets must be redacted before model calls.",
+      "status": "Under review",
+      "financials": {
+        "implementation_cost": 180000,
+        "monthly_operating_cost": 6000,
+        "annual_savings": 260000,
+        "annual_revenue_impact": 0,
+        "adoption_rate": 0.8,
+        "implementation_delay_months": 4
+      },
+      "scores": {
+        "business_impact": 8,
+        "financial_return": 7,
+        "technical_feasibility": 7,
+        "customer_value": 8,
+        "organizational_readiness": 7,
+        "implementation_complexity": 5,
+        "data_readiness": 7,
+        "risk_and_compliance": 5
+      },
+      "risks": [
+        {
+          "category": "accuracy_hallucination",
+          "probability": 3,
+          "impact": 4,
+          "status": "mitigating"
+        },
+        {
+          "category": "data_privacy",
+          "probability": 3,
+          "impact": 3,
+          "status": "mitigating"
+        }
+      ],
+      "expected_outcome": "favorable"
+    },
+    {
+      "name": "Automated invoice processing",
+      "department": "Finance",
+      "owner": "Sample Owner B",
+      "business_problem": "Accounts payable keys invoices by hand, causing late-payment penalties and errors.",
+      "proposed_solution": "Document extraction model that reads invoices, matches them to purchase orders and routes exceptions.",
+      "existing_process": "Manual data entry into the ERP with spot checks.",
+      "expected_benefits": "Less manual entry, fewer late-payment penalties.",
+      "technologies": [
+        "Document AI / OCR",
+        "ERP integration",
+        "Workflow engine"
+      ],
+      "timeline_months": 3,
+      "data_availability": "Scanned invoices and ERP purchase orders",
+      "technical_complexity": "Low",
+      "regulatory_considerations": "Retain audit trail for financial controls.",
+      "status": "Under review",
+      "financials": {
+        "implementation_cost": 95000,
+        "monthly_operating_cost": 2500,
+        "annual_savings": 140000,
+        "annual_revenue_impact": 0,
+        "adoption_rate": 0.9,
+        "implementation_delay_months": 3
+      },
+      "scores": {
+        "business_impact": 8,
+        "financial_return": 9,
+        "technical_feasibility": 9,
+        "customer_value": 6,
+        "organizational_readiness": 8,
+        "implementation_complexity": 3,
+        "data_readiness": 8,
+        "risk_and_compliance": 3
+      },
+      "risks": [
+        {
+          "category": "integration_complexity",
+          "probability": 2,
+          "impact": 3,
+          "status": "open"
+        },
+        {
+          "category": "data_quality",
+          "probability": 2,
+          "impact": 2,
+          "status": "open"
+        }
+      ],
+      "expected_outcome": "favorable"
+    },
+    {
+      "name": "Employee knowledge assistant",
+      "department": "Human Resources",
+      "owner": "Sample Owner C",
+      "business_problem": "Employees spend time searching scattered policy documents and asking HR repeat questions.",
+      "proposed_solution": "Internal assistant that answers policy questions from approved HR documents with citations.",
+      "existing_process": "Intranet search and email to HR.",
+      "expected_benefits": "Fewer repeat HR questions; faster answers for employees.",
+      "technologies": [
+        "LLM API",
+        "Vector database",
+        "SSO"
+      ],
+      "timeline_months": 4,
+      "data_availability": "Policy documents exist but are partly outdated",
+      "technical_complexity": "Medium",
+      "regulatory_considerations": "Must not expose confidential HR records.",
+      "status": "Draft",
+      "financials": {
+        "implementation_cost": 120000,
+        "monthly_operating_cost": 5000,
+        "annual_savings": 90000,
+        "annual_revenue_impact": 0,
+        "adoption_rate": 0.6,
+        "implementation_delay_months": 4
+      },
+      "scores": {
+        "business_impact": 5,
+        "financial_return": 4,
+        "technical_feasibility": 7,
+        "customer_value": 3,
+        "organizational_readiness": 6,
+        "implementation_complexity": 5,
+        "data_readiness": 4,
+        "risk_and_compliance": 4
+      },
+      "risks": [
+        {
+          "category": "employee_adoption",
+          "probability": 4,
+          "impact": 3,
+          "status": "open"
+        },
+        {
+          "category": "data_quality",
+          "probability": 4,
+          "impact": 3,
+          "status": "open"
+        }
+      ],
+      "expected_outcome": "unfavorable"
+    },
+    {
+      "name": "AI-powered financial forecasting",
+      "department": "Finance",
+      "owner": "Sample Owner D",
+      "business_problem": "Quarterly forecasts are built in spreadsheets and often miss.",
+      "proposed_solution": "Machine-learning forecasting model combining ERP actuals with external indicators.",
+      "existing_process": "Spreadsheet-based bottom-up forecasting.",
+      "expected_benefits": "More accurate forecasts; analyst time saved.",
+      "technologies": [
+        "Time-series ML",
+        "Data warehouse",
+        "BI dashboard"
+      ],
+      "timeline_months": 6,
+      "data_availability": "Three years of monthly actuals",
+      "technical_complexity": "High",
+      "regulatory_considerations": "Forecasts feed external guidance; model must be explainable.",
+      "status": "Draft",
+      "financials": {
+        "implementation_cost": 210000,
+        "monthly_operating_cost": 4000,
+        "annual_savings": 60000,
+        "annual_revenue_impact": 0,
+        "adoption_rate": 0.8,
+        "implementation_delay_months": 6
+      },
+      "scores": {
+        "business_impact": 6,
+        "financial_return": 2,
+        "technical_feasibility": 4,
+        "customer_value": 3,
+        "organizational_readiness": 5,
+        "implementation_complexity": 8,
+        "data_readiness": 5,
+        "risk_and_compliance": 6
+      },
+      "risks": [
+        {
+          "category": "financial_uncertainty",
+          "probability": 4,
+          "impact": 3,
+          "status": "open"
+        },
+        {
+          "category": "accuracy_hallucination",
+          "probability": 3,
+          "impact": 4,
+          "status": "open"
+        }
+      ],
+      "expected_outcome": "unfavorable"
+    },
+    {
+      "name": "Fraud detection system",
+      "department": "Risk & Compliance",
+      "owner": "Sample Owner E",
+      "business_problem": "Rule-based fraud checks miss new patterns and flag many false positives.",
+      "proposed_solution": "Anomaly-detection model scoring transactions in near real time, with analyst review queue.",
+      "existing_process": "Static rules and manual review.",
+      "expected_benefits": "Lower fraud losses and fewer false positives.",
+      "technologies": [
+        "Gradient-boosted models",
+        "Streaming pipeline",
+        "Case management"
+      ],
+      "timeline_months": 6,
+      "data_availability": "Labelled fraud history available",
+      "technical_complexity": "High",
+      "regulatory_considerations": "Automated decisions on customers fall under consumer-protection and model-risk rules.",
+      "status": "Under review",
+      "financials": {
+        "implementation_cost": 350000,
+        "monthly_operating_cost": 12000,
+        "annual_savings": 420000,
+        "annual_revenue_impact": 0,
+        "adoption_rate": 1.0,
+        "implementation_delay_months": 6
+      },
+      "scores": {
+        "business_impact": 9,
+        "financial_return": 8,
+        "technical_feasibility": 7,
+        "customer_value": 7,
+        "organizational_readiness": 7,
+        "implementation_complexity": 7,
+        "data_readiness": 8,
+        "risk_and_compliance": 8
+      },
+      "risks": [
+        {
+          "category": "regulatory_compliance",
+          "probability": 4,
+          "impact": 5,
+          "status": "open",
+          "notes": "Model-risk review not yet scheduled."
+        },
+        {
+          "category": "ethical_concerns",
+          "probability": 3,
+          "impact": 4,
+          "status": "open"
+        }
+      ],
+      "expected_outcome": "financially favorable but blocked by an unresolved critical risk"
+    },
+    {
+      "name": "Intelligent document processing",
+      "department": "Operations",
+      "owner": "Sample Owner F",
+      "business_problem": "Contracts and onboarding forms are reviewed and re-keyed manually.",
+      "proposed_solution": "Classification and extraction pipeline for incoming documents with human validation.",
+      "existing_process": "Manual review and data entry.",
+      "expected_benefits": "Faster onboarding; fewer re-keying errors.",
+      "technologies": [
+        "Document AI / OCR",
+        "LLM API",
+        "Workflow engine"
+      ],
+      "timeline_months": 6,
+      "data_availability": "Mixed-quality scans across many templates",
+      "technical_complexity": "Medium",
+      "regulatory_considerations": "Contracts contain confidential terms.",
+      "status": "Under review",
+      "financials": {
+        "implementation_cost": 150000,
+        "monthly_operating_cost": 3000,
+        "annual_savings": 110000,
+        "annual_revenue_impact": 0,
+        "adoption_rate": 0.75,
+        "implementation_delay_months": 6
+      },
+      "scores": {
+        "business_impact": 6,
+        "financial_return": 6,
+        "technical_feasibility": 6,
+        "customer_value": 6,
+        "organizational_readiness": 6,
+        "implementation_complexity": 6,
+        "data_readiness": 5,
+        "risk_and_compliance": 5
+      },
+      "risks": [
+        {
+          "category": "data_quality",
+          "probability": 3,
+          "impact": 3,
+          "status": "open"
+        },
+        {
+          "category": "integration_complexity",
+          "probability": 3,
+          "impact": 3,
+          "status": "open"
+        }
+      ],
+      "expected_outcome": "uncertain"
+    },
+    {
+      "name": "Customer sentiment analysis",
+      "department": "Marketing",
+      "owner": "Sample Owner G",
+      "business_problem": "Marketing cannot systematically track how customers feel about products across reviews and social media.",
+      "proposed_solution": "Sentiment and topic model over reviews, surveys and social mentions with a weekly dashboard.",
+      "existing_process": "Occasional manual review of a sample of comments.",
+      "expected_benefits": "Earlier detection of product issues; better-targeted campaigns.",
+      "technologies": [
+        "NLP sentiment model",
+        "Social listening API",
+        "BI dashboard"
+      ],
+      "timeline_months": 3,
+      "data_availability": "Reviews and survey responses",
+      "technical_complexity": "Low",
+      "regulatory_considerations": "Social data use must respect platform terms.",
+      "status": "Draft",
+      "financials": {
+        "implementation_cost": 60000,
+        "monthly_operating_cost": 1500,
+        "annual_savings": 0,
+        "annual_revenue_impact": 150000,
+        "revenue_margin": 0.25,
+        "adoption_rate": 0.7,
+        "implementation_delay_months": 3
+      },
+      "scores": {
+        "business_impact": 3,
+        "financial_return": 2,
+        "technical_feasibility": 8,
+        "customer_value": 4,
+        "organizational_readiness": 5,
+        "implementation_complexity": 3,
+        "data_readiness": 6,
+        "risk_and_compliance": 3
+      },
+      "risks": [
+        {
+          "category": "financial_uncertainty",
+          "probability": 4,
+          "impact": 2,
+          "status": "open"
+        }
+      ],
+      "expected_outcome": "unfavorable"
+    },
+    {
+      "name": "Supply chain optimization",
+      "department": "Supply Chain",
+      "owner": "Sample Owner H",
+      "business_problem": "Inventory is over-stocked in some warehouses and short in others.",
+      "proposed_solution": "Demand-sensing and inventory optimisation model recommending replenishment quantities.",
+      "existing_process": "Planner judgement with fixed reorder points.",
+      "expected_benefits": "Lower carrying costs and fewer stock-outs.",
+      "technologies": [
+        "Optimisation solver",
+        "Demand forecasting ML",
+        "ERP integration"
+      ],
+      "timeline_months": 9,
+      "data_availability": "Sales history good; supplier lead-time data incomplete",
+      "technical_complexity": "High",
+      "regulatory_considerations": "Limited.",
+      "status": "Under review",
+      "financials": {
+        "implementation_cost": 400000,
+        "monthly_operating_cost": 10000,
+        "annual_savings": 380000,
+        "annual_revenue_impact": 0,
+        "adoption_rate": 0.7,
+        "implementation_delay_months": 9
+      },
+      "scores": {
+        "business_impact": 8,
+        "financial_return": 6,
+        "technical_feasibility": 5,
+        "customer_value": 6,
+        "organizational_readiness": 5,
+        "implementation_complexity": 8,
+        "data_readiness": 4,
+        "risk_and_compliance": 3
+      },
+      "risks": [
+        {
+          "category": "data_quality",
+          "probability": 4,
+          "impact": 3,
+          "status": "open"
+        },
+        {
+          "category": "integration_complexity",
+          "probability": 3,
+          "impact": 4,
+          "status": "open"
+        },
+        {
+          "category": "employee_adoption",
+          "probability": 3,
+          "impact": 3,
+          "status": "open"
+        }
+      ],
+      "expected_outcome": "uncertain"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+sqlalchemy>=2.1          # 2.1+ for postgresql.distinct_on
+psycopg[binary]>=3.2
+alembic>=1.14
+
+# Development
+pytest>=8.0
+httpx>=0.27
