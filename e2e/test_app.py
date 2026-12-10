@@ -22,6 +22,20 @@ from playwright.sync_api import Browser, Page, expect, sync_playwright
 APP = os.environ.get("APP_URL", "http://localhost:3000")
 
 
+def settle(pg: Page) -> None:
+    """Wait until the page has rendered its data.
+
+    Not "networkidle": a production Next.js build prefetches linked routes in the background,
+    so the network may never stay quiet for 500 ms on a slow CI runner (that timed out on
+    GitHub Actions). Instead wait for the load event, the web fonts, and for every loading
+    marker the app renders (pulsing skeletons, the role=status spinner) to disappear.
+    """
+    pg.wait_for_load_state("load")
+    pg.wait_for_function(
+        "document.fonts.status === 'loaded' && "
+        "!document.querySelector('.animate-pulse, [role=status] .animate-spin')")
+
+
 @pytest.fixture(scope="session")
 def browser():
     with sync_playwright() as p:
@@ -39,7 +53,7 @@ def page(browser: Browser):
     pg.goto(APP + "/")
     expect(pg.get_by_role("heading", name="Portfolio overview")).to_be_visible()
     pg.wait_for_function("localStorage.getItem('aigraveyard.workspace-token') !== null")
-    pg.wait_for_load_state("networkidle")
+    settle(pg)
     yield pg
     ctx.close()
     assert not errors, f"Uncaught page errors: {errors}"
@@ -275,7 +289,7 @@ def test_no_horizontal_overflow(browser: Browser, width: int):
     for path in ["/", "/initiatives", f"/initiatives/{first}", f"/financials?id={first}", "/compare", "/settings",
                  "/methodology", "/initiatives/new"]:
         pg.goto(APP + path)
-        pg.wait_for_load_state("networkidle")
+        settle(pg)
         pg.wait_for_timeout(300)
         scroll = pg.evaluate("document.documentElement.scrollWidth")
         assert scroll <= width, f"{path} overflows at {width}px ({scroll}px)"
@@ -345,7 +359,7 @@ def test_no_axe_violations(browser: Browser, theme: str):
     problems = []
     for path in paths:
         pg.goto(APP + path)
-        pg.wait_for_load_state("networkidle")
+        settle(pg)
         pg.wait_for_timeout(400)
         pg.add_script_tag(path=str(AXE))
         res = pg.evaluate("axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}})")
