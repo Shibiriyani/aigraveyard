@@ -49,8 +49,8 @@ APP_URL=http://localhost:3000 pytest e2e
 
 | Suite | Result |
 |---|---|
-| Backend: engine (61) + API (6) + integration (36) + launch readiness (27), on PostgreSQL 16 | **130 passed**, 0 failed |
-| Same backend suite in a clean virtualenv from the pinned requirements | **130 passed** |
+| Backend: engine (61) + API (6) + integration (36) + launch readiness (29), on PostgreSQL 16 | **132 passed**, 0 failed |
+| Same backend suite in a clean virtualenv from the pinned requirements | **132 passed** |
 | End-to-end (Chromium, Next.js 16 production build), including axe-core audits of 10 pages in light and dark themes and overflow checks at 390/768/1024/1440px | **18 passed**, 0 failed |
 | Frontend `tsc --noEmit` and `next build` | Pass |
 | `pip-audit -r requirements.txt` / `npm audit` | No known vulnerabilities / 0 vulnerabilities |
@@ -73,6 +73,10 @@ Automated: no horizontal overflow on any page at 390, 768, 1024 or 1440px. Manua
 - The restricted database role could not run migration 0001 (`pgcrypto`). An admin bootstrap step was added.
 - The assistant's number parser captured trailing commas ("$570,803,").
 - The new rate limiter blocked the test suite's per-test demo sessions; the suite now raises limits explicitly, and dedicated tests check each limit.
+
+### Issues found by CI on GitHub Actions (first runs)
+- Two end-to-end tests timed out in setup waiting for Playwright's "networkidle", which a production Next.js build may never reach because it prefetches linked routes. The tests now wait for the page's loading markers to disappear.
+- A real backend bug: with FastAPI's default dependency scope, the database commit ran after the response had been sent. On the faster CI runner, a test used a new workspace token before its workspace was committed and got 401. In the app this was masked by the frontend's retry, which silently created a second workspace, and a failed commit would have been reported as success. The session dependency now uses `scope="function"` so the commit completes first. Two regression tests were added; one of them fails if the old behaviour returns.
 
 ## Not yet covered
 

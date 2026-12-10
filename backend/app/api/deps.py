@@ -7,7 +7,11 @@ from app.db.models import Organization
 from app.db.session import get_session
 from app.services import workspaces
 
-SessionDep = Annotated[Session, Depends(get_session)]
+# scope="function": the session's commit runs before the response is sent. With the default
+# ("request") FastAPI sends the response first, so a client could use a just-issued workspace
+# token, or read back a just-saved record, before the commit landed, and a failed commit would be
+# hidden behind a success response.
+SessionDep = Annotated[Session, Depends(get_session, scope="function")]
 
 
 def get_workspace(session: SessionDep,

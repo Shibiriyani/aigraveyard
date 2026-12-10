@@ -85,7 +85,7 @@ Expired demo workspaces (7-day sliding expiry) are deleted whenever a new demo i
 
 ## 9. Dependencies
 
-- Backend dependencies are pinned to exact versions verified by the test suite (`requirements.txt`, `requirements-dev.txt`). A clean virtual environment built from the pins passed all 130 backend tests.
+- Backend dependencies are pinned to exact versions verified by the test suite (`requirements.txt`, `requirements-dev.txt`). A clean virtual environment built from the pins passed all 132 backend tests.
 - **SQLAlchemy:** `>=2.1` is required, because the latest-evaluation query uses `sqlalchemy.dialects.postgresql.distinct_on`, added in 2.1 (2.0 only supported the deprecated `select().distinct(column)` form). Pinned to 2.1.10. `distinct_on` is PostgreSQL-specific; the app supports only PostgreSQL by design.
 - Frontend dependencies are pinned to exact versions, with a lockfile.
 - `pip-audit -r requirements.txt` found no known vulnerabilities; `npm audit` found 0. Both run in CI on every push. Results reflect the advisory databases on the review date.

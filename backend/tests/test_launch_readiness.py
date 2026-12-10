@@ -296,3 +296,33 @@ def test_what_if_scenarios_do_not_make_base_evaluation_stale(ws):
     item = by_name(c, h, "AI customer support assistant")
     c.post(f"/api/initiatives/{item['id']}/scenarios/presets", headers=h)
     assert by_name(c, h, "AI customer support assistant")["evaluation"]["stale"] is False
+
+
+# ---- Commit before response ---------------------------------------------------------------------------
+
+def test_commit_failure_is_not_reported_as_success(migrated_db, monkeypatch):
+    """The database commit must finish before the response is sent.
+
+    Regression test for a CI failure: FastAPI's default dependency scope sent the new workspace
+    token before the commit ran, so an immediate request with that token could get 401. If the
+    commit runs first, a failing commit must turn into an error response, never a success.
+    """
+    from fastapi.testclient import TestClient
+    from sqlalchemy.orm import Session
+    from app.main import app
+
+    def failing_commit(self):
+        raise RuntimeError("simulated commit failure")
+
+    monkeypatch.setattr(Session, "commit", failing_commit)
+    r = TestClient(app, raise_server_exceptions=False).post("/api/demo/session")
+    assert r.status_code == 500, f"commit failed but the client got {r.status_code}"
+    assert "token" not in r.text
+
+
+def test_new_workspace_token_works_immediately(client):
+    """A token is usable by the very next request (the commit has landed before it was sent)."""
+    for _ in range(20):
+        token = client.post("/api/demo/session").json()["token"]
+        r = client.get("/api/initiatives?page_size=100", headers={"X-Workspace-Token": token})
+        assert r.status_code == 200 and len(r.json()["items"]) == 8

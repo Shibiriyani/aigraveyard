@@ -55,7 +55,7 @@ cd backend && TEST_DATABASE_URL=postgresql+psycopg://USER:PASS@localhost:5432/ai
 python -m playwright install chromium && APP_URL=http://localhost:3000 pytest e2e   # both servers running
 ```
 
-Latest local run (December 10, 2026): **130 backend tests passed** (engine, API, PostgreSQL integration, reports, assistant, security) and **18 end-to-end browser tests passed** (including axe accessibility audits in both themes and overflow checks at four screen widths). `pip-audit` and `npm audit` report no known vulnerabilities. CI runs all of this on every push ([workflow](.github/workflows/ci.yml)); it has not yet run on GitHub. Details and known gaps: [testing report](docs/10-testing.md).
+Latest local run (December 10, 2026): **132 backend tests passed** (engine, API, PostgreSQL integration, reports, assistant, security) and **18 end-to-end browser tests passed** (including axe accessibility audits in both themes and overflow checks at four screen widths). `pip-audit` and `npm audit` report no known vulnerabilities. CI runs all of this on every push ([workflow](.github/workflows/ci.yml)); it has not yet run on GitHub. Details and known gaps: [testing report](docs/10-testing.md).
 
 ## Documentation
 

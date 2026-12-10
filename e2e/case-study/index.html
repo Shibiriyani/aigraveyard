@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIgraveyard case study, Shivani Puram</title>
+<meta name="description" content="Case study: AIgraveyard, an explainable AI investment evaluation platform built with Next.js, FastAPI and PostgreSQL. All sample data is fictional.">
+<style>
+  :root { --page:#eef0ec; --panel:#fff; --ink:#171c20; --ink2:#4b545b; --ink3:#5b646b; --rule:#d9ddd7; --accent:#46651c; --soft:#e5ecd8; }
+  @media (prefers-color-scheme: dark) { :root { --page:#111517; --panel:#191e21; --ink:#e6e9e6; --ink2:#aab2b7; --ink3:#8b949a; --rule:#2a3135; --accent:#a6c66e; --soft:#243015; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:17px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 22px 96px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: clamp(30px, 5vw, 44px); line-height: 1.12; letter-spacing: -0.01em; margin: 0 0 12px; }
+  h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: 26px; margin: 52px 0 12px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  p, li { color: var(--ink2); } strong { color: var(--ink); }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  blockquote { margin: 22px 0; padding: 12px 16px; background: var(--soft); border-left: 3px solid var(--accent); border-radius: 4px; }
+  blockquote p { margin: 0; color: var(--ink); font-size: 15px; }
+  img { display:block; width: calc(100% + 120px); max-width: 100vw; margin: 26px -60px; border: 1px solid var(--rule); border-radius: 6px; height: auto; }
+  @media (max-width: 900px) { img { width: 100%; margin: 22px 0; } }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+  th { color: var(--ink3); font-weight: 600; } td { color: var(--ink2); }
+  pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+  code { font-size: 0.9em; }
+  main > p:first-of-type { color: var(--ink3); font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+<h1>AIgraveyard: deciding which AI investments deserve to live</h1>
+<p>A case study by Shivani Puram, Business and Management Information Systems. An independent portfolio project spanning product, finance, data and software. Status: code complete and tested; public deployment pending.</p>
+<p>Source code and documentation: <a href="https://github.com/Shibiriyani/aigraveyard">github.com/Shibiriyani/aigraveyard</a></p>
+<blockquote>
+<p>All organisations, initiatives and figures shown are <strong>fictional sample data</strong> created for this project. No real company, customer, user, saving or result is described.</p>
+</blockquote>
+<p><img loading="lazy" alt="Portfolio overview" src="images/overview-light.png" /></p>
+<h2>The problem</h2>
+<p>Organisations are under pressure to "do something with AI", and the proposals pile up: a support chatbot, invoice automation, demand forecasting. Each comes with optimistic estimates and a vendor demo. What is usually missing is a consistent way to compare them before money is committed: one that weighs business value against cost, feasibility, readiness and AI-specific risks such as hallucination, privacy and vendor lock-in.</p>
+<p>Without that, decisions get made in one-off spreadsheets that can't be compared or audited later, and many pilots never pay off. The name is the thesis: AIgraveyard helps decide which ideas deserve to live <em>before</em> they become another abandoned pilot.</p>
+<h2>Who it is for</h2>
+<table>
+<thead>
+<tr>
+<th>User</th>
+<th>What they need</th>
+<th>How the product answers it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Executive sponsor</td>
+<td>A verdict and the reasons</td>
+<td>The evaluation page leads with the recommendation and a numbered "why"</td>
+</tr>
+<tr>
+<td>Financial analyst</td>
+<td>Defensible numbers</td>
+<td>NPV, IRR, payback and break-even, with every formula shown using the actual values</td>
+</tr>
+<tr>
+<td>Consultant</td>
+<td>A repeatable method to adapt</td>
+<td>Configurable weights, thresholds and guardrails; PDF and CSV exports</td>
+</tr>
+<tr>
+<td>Innovation team</td>
+<td>Consistent intake</td>
+<td>A six-step wizard that saves drafts and explains every term</td>
+</tr>
+</tbody>
+</table>
+<h2>Market research</h2>
+<p>I reviewed public sources for twelve products and frameworks across six categories: AI governance, technology investment management, AI readiness assessment, enterprise portfolio management, AI use-case prioritisation, and financial decision support. Sources and access dates are in the <a href="https://github.com/Shibiriyani/aigraveyard/blob/main/docs/competitor-research.md">competitor research</a>.</p>
+<p>What the evidence suggests, stated cautiously:
+- Governance platforms (such as Credo AI and IBM watsonx.governance) put risk and compliance first. Portfolio and planning tools (such as ServiceNow SPM, Planview and Anaplan) focus on investment and capacity, and their pages reviewed did not describe AI-specific risk categories.
+- Free readiness tools (Cisco, Microsoft) assess the organisation, not a specific business case. Analyst prioritisation tools exist but are paywalled.
+- A free, transparent tool that combines a scorecard, discounted cash flow and an AI risk register for one initiative is a plausible niche. <strong>I do not claim it is the first or only one.</strong> Credo AI, for example, describes prioritising AI use cases by risk-to-revenue potential.</p>
+<h2>Product objectives</h2>
+<ol>
+<li><strong>Deterministic:</strong> the same inputs always give the same recommendation.</li>
+<li><strong>Explainable:</strong> every number traces to a visible formula and input.</li>
+<li><strong>Auditable:</strong> each evaluation is saved as an immutable snapshot.</li>
+<li><strong>AI-optional:</strong> the whole product works without a paid AI API.</li>
+</ol>
+<h2>Requirements, delivered</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What was built</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inventory</td>
+<td>Create, edit, duplicate, archive and delete initiatives; search, filter, sort and paginate</td>
+</tr>
+<tr>
+<td>Scorecard</td>
+<td>Eight weighted criteria (weights must total 100%); lower-is-better criteria flipped; per-criterion explanation</td>
+</tr>
+<tr>
+<td>Financials</td>
+<td>ROI, NPV, IRR (only when unique), payback, discounted payback, break-even, 3- and 5-year views</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>Ten AI-specific categories, 5×5 matrix, rule-based mitigations, critical-risk override</td>
+</tr>
+<tr>
+<td>Scenarios</td>
+<td>Base, optimistic and pessimistic cases with live comparison</td>
+</tr>
+<tr>
+<td>Reports</td>
+<td>Executive PDF per initiative and for the portfolio; CSV exports; figures read from saved snapshots</td>
+</tr>
+<tr>
+<td>Assistant</td>
+<td>Optional, grounded in saved results, every quoted number checked</td>
+</tr>
+<tr>
+<td>Demo</td>
+<td>Private workspace per visitor without an account, reset button, fictional-data labels everywhere</td>
+</tr>
+</tbody>
+</table>
+<h2>Design decisions</h2>
+<ul>
+<li><strong>The verdict is the centrepiece.</strong> The evaluation page leads with the recommendation, the band the score alone would give, and a numbered list of reasons, including any guardrail that lowered it.</li>
+<li><strong>Restraint over decoration.</strong> Cool limestone surfaces, a single moss accent, bordered panels without shadows, and a serif face only for titles and verdicts. Undefined numbers read "n/a", never 0.</li>
+<li><strong>Colour is never the only signal.</strong> A colour-blindness validator rejected my first four-colour palette for the recommendations, so each verdict uses a validated shade <em>and</em> its own shape. <em>Do not pursue</em> is a small headstone.</li>
+</ul>
+<p><img loading="lazy" alt="Evaluation page" src="images/evaluation.png" /></p>
+<h2>System architecture</h2>
+<pre><code>Browser ─▶ Next.js (TypeScript, Tailwind, Recharts) ─/api proxy─▶ FastAPI (Python)
+                                                                   ├─ calculation engine (pure functions)
+                                                                   ├─ services · reports (PDF/CSV) · optional LLM
+                                                                   └─ PostgreSQL (SQLAlchemy 2.1, Alembic)
+</code></pre>
+<p>The financial engine has no web or database imports, so it is tested in isolation and is the single source of truth. The browser never calculates a financial figure and never calls the API directly: Next.js proxies <code>/api</code>, so no backend URL or secret reaches the client.</p>
+<h2>Database architecture</h2>
+<p>Normalised PostgreSQL schema: workspaces, initiatives, criteria and weights, scores, scenarios with financial assumptions, risks, and evaluation runs with projections and recommendations. Business rules are enforced in the database too: range CHECKs, "one base scenario" and "one default weight set" partial unique indexes, and a deferred trigger requiring weights to total 100. One deliberate denormalisation: each evaluation stores a JSON snapshot of its inputs, so history stays true after edits. Least-privilege roles separate the schema owner from the runtime app. See the <a href="https://github.com/Shibiriyani/aigraveyard/blob/main/docs/04-database-design.md">ER diagram</a>.</p>
+<h2>Financial methodology</h2>
+<ul>
+<li>NPV discounts each year's net cash flow at the chosen rate; benefits and operating costs start at go-live and are pro-rated for a partly live year.</li>
+<li><strong>Revenue is not profit:</strong> revenue without a contribution margin is excluded and the evaluation is marked incomplete. My first version silently assumed a 100% margin; fixing that was the most important correction in the project.</li>
+<li><strong>Portfolio ROI comes from totals</strong>, not an average of percentages.</li>
+<li><strong>Guardrails:</strong> negative NPV can't be "Pursue"; an unresolved critical risk caps the recommendation at "Reassess". In the sample data, the fictional fraud-detection project has the best NPV but is held at Reassess by an open regulatory risk, and the app says exactly why.</li>
+</ul>
+<p>Full formulas: <a href="https://github.com/Shibiriyani/aigraveyard/blob/main/docs/05-financial-formulas.md">financial methodology</a>.</p>
+<h2>Responsible AI</h2>
+<p>The optional assistant explains results; it never produces them. It receives only the visitor's own saved evaluation data, user text is fenced as data, and output is shown as labelled plain text that is never saved into evaluations or reports. Every number it quotes is checked against the saved results, and anything unmatched is flagged as unverified. The screenshot below uses a <strong>stub test model</strong> that deliberately invents a figure, to show the check working. It is not output from a real AI model. Details: <a href="https://github.com/Shibiriyani/aigraveyard/blob/main/docs/responsible-ai.md">responsible AI</a>.</p>
+<p><img loading="lazy" alt="Assistant guardrail with a stub test model" src="images/assistant.png" /></p>
+<h2>Technical challenges</h2>
+<table>
+<thead>
+<tr>
+<th>Challenge</th>
+<th>What I learned</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brand-new evaluations showed as "stale"</td>
+<td>PostgreSQL's <code>now()</code> is the transaction start time; mixing it with application timestamps breaks comparisons. All timestamps now come from one clock.</td>
+</tr>
+<tr>
+<td>Least-privilege migrations failed</td>
+<td>Creating the <code>pgcrypto</code> extension needs admin rights. The fix was a separate bootstrap step, discovered only because I tested with a restricted role.</td>
+</tr>
+<tr>
+<td>A screen-reader label widened phone pages to 660px</td>
+<td>Absolutely positioned elements escape a scroll container unless it is their containing block. Now covered by an overflow test at four screen widths.</td>
+</tr>
+<tr>
+<td>Accessibility audit failures</td>
+<td>axe-core found contrast at 4.2:1 (AA needs 4.5), a missing landmark and invalid list markup. Fixed, and now an automated test in both themes.</td>
+</tr>
+<tr>
+<td>Keeping AI honest</td>
+<td>Prompts alone aren't enough, so the app verifies every number the model returns against the evaluation data.</td>
+</tr>
+</tbody>
+</table>
+<h2>Testing results</h2>
+<p>Latest run on December 10, 2026:</p>
+<table>
+<thead>
+<tr>
+<th>Suite</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backend: engine, API and PostgreSQL integration</td>
+<td><strong>132 passed</strong></td>
+</tr>
+<tr>
+<td>End-to-end in Chromium, including axe accessibility audits (light and dark) and overflow checks at 390, 768, 1024 and 1440px</td>
+<td><strong>18 passed</strong></td>
+</tr>
+<tr>
+<td>TypeScript check and Next.js production build</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Dependency audits (<code>pip-audit</code>, <code>npm audit</code>)</td>
+<td>0 known vulnerabilities</td>
+</tr>
+</tbody>
+</table>
+<p>A GitHub Actions workflow runs all of these on every push. It has been validated with <code>actionlint</code> and run locally step by step, but has not yet run on GitHub. No usability testing with real users has been done yet.</p>
+<p><img loading="lazy" alt="Executive PDF report, page 1 (fictional data)" src="images/report-pdf.png" /></p>
+<h2>Known limitations</h2>
+<ul>
+<li>The financial model is annual and pre-tax: no depreciation, inflation or terminal value, and benefits are flat once live.</li>
+<li>Scores are human judgements made consistent, not objective truths. Default weights are this project's choices.</li>
+<li>There are no user accounts yet. The public demo uses anonymous, isolated workspaces.</li>
+<li>Rate limits are in memory, so they suit a single server instance only.</li>
+<li>Not yet deployed publicly; no real-user feedback yet.</li>
+</ul>
+<h2>Roadmap</h2>
+<ol>
+<li>Deploy (Vercel, Render and Neon) and run the smoke-test checklist.</li>
+<li>Usability sessions with three to five finance and MIS students or professionals; publish the findings, including problems.</li>
+<li>Benefits tracking: compare realised results against the evaluation.</li>
+<li>Accounts and team workspaces; nonce-based CSP; shared rate-limit store.</li>
+<li>Adoption ramp curves and sensitivity charts.</li>
+</ol>
+<h2>What I would say in an interview</h2>
+<p>The hardest part wasn't the code. It was being honest about uncertainty: showing "n/a" instead of a misleading zero, refusing to treat revenue as profit, letting a risk override a good NPV, and checking an AI's numbers instead of trusting them. That is the same discipline good investment decisions need.</p>
+<p><strong>Tech:</strong> Next.js · TypeScript · Tailwind CSS · Recharts · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · ReportLab · pytest · Playwright · axe-core · GitHub Actions</p>
+</main>
+</body>
+</html>

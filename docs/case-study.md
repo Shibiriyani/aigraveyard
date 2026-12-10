@@ -106,7 +106,7 @@ Latest run on December 10, 2026:
 
 | Suite | Result |
 |---|---|
-| Backend: engine, API and PostgreSQL integration | **130 passed** |
+| Backend: engine, API and PostgreSQL integration | **132 passed** |
 | End-to-end in Chromium, including axe accessibility audits (light and dark) and overflow checks at 390, 768, 1024 and 1440px | **18 passed** |
 | TypeScript check and Next.js production build | Pass |
 | Dependency audits (`pip-audit`, `npm audit`) | 0 known vulnerabilities |
