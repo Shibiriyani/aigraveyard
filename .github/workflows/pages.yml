@@ -1,0 +1,41 @@
+# Publishes the static case-study page (case-study/) to GitHub Pages:
+#   https://<username>.github.io/aigraveyard/
+# One-time setup: repository Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# Note: GitHub Pages only serves static files. The AIgraveyard app itself (Next.js + FastAPI +
+# PostgreSQL) cannot run on Pages; see docs/deployment.md for hosting the live app.
+name: Publish case study
+
+on:
+  push:
+    branches: [main]
+    paths: ["case-study/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: case-study
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

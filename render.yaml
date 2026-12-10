@@ -1,0 +1,28 @@
+# Render Blueprint for the API. The database is external (Neon free plan recommended, see
+# docs/deployment.md); secrets are entered in the Render dashboard, never in this file.
+services:
+  - type: web
+    name: aigraveyard-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh scripts/start.sh
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: DATABASE_URL
+        sync: false            # set in dashboard: Neon pooled connection string (least-privilege app role)
+      - key: MIGRATION_DATABASE_URL
+        sync: false            # optional: schema-owner connection string used only for migrations
+      - key: CORS_ORIGINS
+        sync: false            # e.g. https://aigraveyard.vercel.app
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: ENABLE_API_DOCS
+        value: "true"
+      - key: AI_API_KEY
+        sync: false            # optional; leave empty to keep the assistant disabled

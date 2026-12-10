@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/newsreader";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------------------------
+   Tokens: "stone & lichen". Cool limestone surfaces, a moss accent, no shadows.
+   Verdict ramp (validated ordinal, one hue): Pursue darkest/most emphatic in
+   light mode, brightest in dark mode. Risk uses the fixed status palette and
+   always ships with an icon + label.
+--------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --page: #eef0ec;
+  --panel: #ffffff;
+  --sunk: #f5f6f3;
+  --ink: #171c20;
+  --ink-2: #4b545b;
+  --ink-3: #5b646b; /* 4.9:1 on --page, 5.7:1 on --panel */
+  --rule: #d9ddd7;
+  --rule-strong: #b9c0ba;
+  --accent: #46651c;
+  --accent-ink: #ffffff;
+  --accent-soft: #e5ecd8;
+  --neg: #b42318;
+  --focus: #2f64a8;
+
+  --v-pursue: #2e470f;
+  --v-pilot: #557428;
+  --v-reassess: #7f9c4c;
+  --v-dnp: #a2b67c;
+
+  --s-good: #0aac23;
+  --s-warning: #fbb315;
+  --s-serious: #f18a59;
+  --s-critical: #dc3c3d;
+
+  --series-1: #257de0; /* benefits */
+  --series-2: #f47230; /* costs */
+  --grid: #e4e7e2;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111517;
+  --panel: #191e21;
+  --sunk: #15191c;
+  --ink: #e6e9e6;
+  --ink-2: #aab2b7;
+  --ink-3: #8b949a;
+  --rule: #2a3135;
+  --rule-strong: #3d464b;
+  --accent: #a6c66e;
+  --accent-ink: #141a0b;
+  --accent-soft: #243015;
+  --neg: #f08473;
+  --focus: #7fb0ec;
+
+  --v-pursue: #d3e5ac;
+  --v-pilot: #a9c773;
+  --v-reassess: #7d9c47;
+  --v-dnp: #56702e;
+
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --grid: #252b2f;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-neg: var(--neg);
+  --color-focus: var(--focus);
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader Variable", Georgia, serif;
+}
+
+html {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "lnum" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Recharts: keep axes and grid recessive and in text tokens. */
+.recharts-cartesian-axis-tick-value { fill: var(--ink-3); font-size: 12px; }
+.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line { stroke: var(--rule-strong); }
+.recharts-text.recharts-label { fill: var(--ink-2); font-size: 12px; }
+.recharts-legend-item-text { color: var(--ink-2) !important; }
+
+/* Horizontal scroll containers must be the containing block for absolutely positioned
+   descendants (e.g. sr-only labels), or those escape the clip and widen the page on phones. */
+.overflow-x-auto { position: relative; }

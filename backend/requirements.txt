@@ -1,0 +1,12 @@
+# Runtime dependencies, pinned to the exact versions verified by the test suite (Python 3.12/3.13).
+# SQLAlchemy 2.1+ is REQUIRED: the latest-evaluation query uses sqlalchemy.dialects.postgresql.distinct_on,
+# which was added in 2.1 (2.0 only supports the deprecated select().distinct(column) form).
+fastapi==0.165.2
+starlette==1.7.0
+uvicorn[standard]==0.54.0
+pydantic==2.13.5
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+alembic==1.20.1
+httpx==0.29.0
+reportlab==5.0.1
