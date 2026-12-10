@@ -1,6 +1,6 @@
 # Deployment Guide
 
-> **Status:** these instructions have **not** yet been used to publish a public URL. They were tested only as far as this workspace allows: the production entrypoint (migrations → server → health checks), production configuration guards, CORS and least-privilege database roles were run locally against PostgreSQL 16. The Docker image could not be built here (Docker Hub is not reachable from the build environment); CI builds it on GitHub's runners. Update this note with the live URL once you have deployed and checked it.
+> **Status:** deployed and verified on December 10, 2026 at **https://aigraveyard.shivanipuram.me** (custom domain on Vercel; the API on Render, the database on Neon). The smoke test in §3.4 passed on the live site: the overview showed the 8 fictional initiatives from the backend; a second visitor got a separate workspace and could not read the first visitor's initiative (404); an initiative was created, evaluated, and its PDF and CSV and the portfolio PDF downloaded; Reset demo restored the 8 samples; the assistant page reported that it is not configured; and the CSP, `X-Frame-Options: DENY` and `nosniff` headers were present. The Docker image is built by CI on GitHub's runners.
 
 ## 1. Recommended free setup
 

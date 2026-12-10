@@ -49,7 +49,7 @@ Status key: ✅ done · 🔜 next · ⬜ planned
 - ✅ Automated accessibility audit (axe) and responsive checks
 - ✅ Deployment guide, Render blueprint, Dockerfile (image build not verified locally)
 - ✅ Evidence-based competitor research, case study, interview preparation
-- 🔜 Deploy and verify a public URL (Vercel + Render + Neon)
+- ✅ Deployed and smoke-tested at https://aigraveyard.shivanipuram.me (Vercel + Render + Neon), December 10, 2026
 - ⬜ Usability testing with 3 to 5 people
 - ⬜ Nonce-based CSP; shared rate-limit store; real accounts
 - ⬜ Custom scenario editor UI; benefits tracking after go-live

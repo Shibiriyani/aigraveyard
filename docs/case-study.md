@@ -1,6 +1,8 @@
 # AIgraveyard: deciding which AI investments deserve to live
 
-A case study by Shivani Puram, Business and Management Information Systems. An independent portfolio project spanning product, finance, data and software. Status: code complete and tested; public deployment pending.
+A case study by Shivani Puram, Business and Management Information Systems. An independent portfolio project spanning product, finance, data and software. Status: deployed and tested.
+
+**Try it:** [aigraveyard.shivanipuram.me](https://aigraveyard.shivanipuram.me) (no sign-up; each visitor gets a private workspace of fictional data).
 
 Source code and documentation: [github.com/Shibiriyani/aigraveyard](https://github.com/Shibiriyani/aigraveyard)
 
@@ -121,15 +123,14 @@ A GitHub Actions workflow runs all of these on every push. Its first runs on Git
 - Scores are human judgements made consistent, not objective truths. Default weights are this project's choices.
 - There are no user accounts yet. The public demo uses anonymous, isolated workspaces.
 - Rate limits are in memory, so they suit a single server instance only.
-- Not yet deployed publicly; no real-user feedback yet.
+- Hosted on free plans: the API sleeps when idle, so the first request after a quiet spell takes about a minute. No real-user feedback yet.
 
 ## Roadmap
 
-1. Deploy (Vercel, Render and Neon) and run the smoke-test checklist.
-2. Usability sessions with three to five finance and MIS students or professionals; publish the findings, including problems.
-3. Benefits tracking: compare realised results against the evaluation.
-4. Accounts and team workspaces; nonce-based CSP; shared rate-limit store.
-5. Adoption ramp curves and sensitivity charts.
+1. Usability sessions with three to five finance and MIS students or professionals; publish the findings, including problems.
+2. Benefits tracking: compare realised results against the evaluation.
+3. Accounts and team workspaces; nonce-based CSP; shared rate-limit store.
+4. Adoption ramp curves and sensitivity charts.
 
 ## What I would say in an interview
 

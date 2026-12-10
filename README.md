@@ -7,7 +7,7 @@
 AIgraveyard is a decision-support web application for evaluating proposed AI initiatives. It combines a **weighted scorecard**, a **financial model** (ROI, NPV, IRR, payback, break-even) and an **AI-specific risk assessment** into an **explainable** recommendation: *Pursue*, *Pilot first*, *Reassess* or *Do not pursue*. Every figure comes from a tested, deterministic Python engine with published formulas. An optional AI assistant can explain results, but it never produces them, and every number it quotes is checked.
 
 > **Fictional data:** the demo organisation (Northbridge Meridian Group) and all its initiatives are invented for demonstration.
-> **Deployment:** not yet published. See [docs/deployment.md](docs/deployment.md). No live demo URL is claimed until one has been verified.
+> **Live demo:** [aigraveyard.shivanipuram.me](https://aigraveyard.shivanipuram.me). Fictional sample data, a private workspace per visitor, no sign-up. Hosted on Vercel (web), Render (API) and Neon (PostgreSQL), all on free plans, so the first visit after a quiet spell can take about a minute while the API wakes up. Smoke-tested December 10, 2026 ([checklist](docs/deployment.md#34-smoke-test-do-this-before-sharing-the-link)).
 
 ![Portfolio overview](docs/screenshots/overview-light.png)
 
