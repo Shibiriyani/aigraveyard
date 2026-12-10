@@ -80,7 +80,6 @@ Automated: no horizontal overflow on any page at 390, 768, 1024 or 1440px. Manua
 
 ## Not yet covered
 
-- The CI workflow has not yet run on GitHub; the results above are from local runs.
 - No usability testing with real users yet.
 - No load or performance testing.
 - The assistant has been tested only with a stub model, never against a real provider. Real model output quality has not been evaluated.

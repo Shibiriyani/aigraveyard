@@ -1,5 +1,7 @@
 # AIgraveyard
 
+[![CI](https://github.com/Shibiriyani/aigraveyard/actions/workflows/ci.yml/badge.svg)](https://github.com/Shibiriyani/aigraveyard/actions/workflows/ci.yml)
+
 **AI Investment & Opportunity Intelligence.** Decide which AI initiatives deserve funding *before* they become another abandoned pilot.
 
 AIgraveyard is a decision-support web application for evaluating proposed AI initiatives. It combines a **weighted scorecard**, a **financial model** (ROI, NPV, IRR, payback, break-even) and an **AI-specific risk assessment** into an **explainable** recommendation: *Pursue*, *Pilot first*, *Reassess* or *Do not pursue*. Every figure comes from a tested, deterministic Python engine with published formulas. An optional AI assistant can explain results, but it never produces them, and every number it quotes is checked.
@@ -55,7 +57,7 @@ cd backend && TEST_DATABASE_URL=postgresql+psycopg://USER:PASS@localhost:5432/ai
 python -m playwright install chromium && APP_URL=http://localhost:3000 pytest e2e   # both servers running
 ```
 
-Latest local run (December 10, 2026): **132 backend tests passed** (engine, API, PostgreSQL integration, reports, assistant, security) and **18 end-to-end browser tests passed** (including axe accessibility audits in both themes and overflow checks at four screen widths). `pip-audit` and `npm audit` report no known vulnerabilities. CI runs all of this on every push ([workflow](.github/workflows/ci.yml)); it has not yet run on GitHub. Details and known gaps: [testing report](docs/10-testing.md).
+Latest local run (December 10, 2026): **132 backend tests passed** (engine, API, PostgreSQL integration, reports, assistant, security) and **18 end-to-end browser tests passed** (including axe accessibility audits in both themes and overflow checks at four screen widths). `pip-audit` and `npm audit` report no known vulnerabilities. CI runs all of this on every push ([workflow](.github/workflows/ci.yml)); the first fully green run on GitHub Actions was [CI #4](https://github.com/Shibiriyani/aigraveyard/actions/workflows/ci.yml) on December 10, 2026 (backend, frontend, container build and end-to-end jobs). The badge at the top shows the latest run. Details and known gaps: [testing report](docs/10-testing.md).
 
 ## Documentation
 

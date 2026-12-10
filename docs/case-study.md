@@ -111,7 +111,7 @@ Latest run on December 10, 2026:
 | TypeScript check and Next.js production build | Pass |
 | Dependency audits (`pip-audit`, `npm audit`) | 0 known vulnerabilities |
 
-A GitHub Actions workflow runs all of these on every push. It has been validated with `actionlint` and run locally step by step, but has not yet run on GitHub. No usability testing with real users has been done yet.
+A GitHub Actions workflow runs all of these on every push. Its first runs on GitHub caught two problems the local runs had missed (an unreliable test wait and a backend bug where the database commit ran after the response); both were fixed, and all four jobs passed on GitHub on December 10, 2026. No usability testing with real users has been done yet.
 
 ![Executive PDF report, page 1 (fictional data)](screenshots/report-pdf.png)
 

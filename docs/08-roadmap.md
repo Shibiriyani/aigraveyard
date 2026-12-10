@@ -45,7 +45,7 @@ Status key: ✅ done · 🔜 next · ⬜ planned
 ## Phase 6: Quality and launch
 - ✅ Security review and hardening: rate limits, demo caps, resource caps, CSP and headers, least-privilege roles, error handling
 - ✅ Pinned, audited dependencies
-- ✅ GitHub Actions CI workflow (written and linted; not yet run on GitHub)
+- ✅ GitHub Actions CI workflow (passing on GitHub since run #4, December 10, 2026)
 - ✅ Automated accessibility audit (axe) and responsive checks
 - ✅ Deployment guide, Render blueprint, Dockerfile (image build not verified locally)
 - ✅ Evidence-based competitor research, case study, interview preparation

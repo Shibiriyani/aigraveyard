@@ -213,7 +213,7 @@
 </tr>
 </tbody>
 </table>
-<p>A GitHub Actions workflow runs all of these on every push. It has been validated with <code>actionlint</code> and run locally step by step, but has not yet run on GitHub. No usability testing with real users has been done yet.</p>
+<p>A GitHub Actions workflow runs all of these on every push. Its first runs on GitHub caught two problems the local runs had missed (an unreliable test wait and a backend bug where the database commit ran after the response); both were fixed, and all four jobs passed on GitHub on December 10, 2026. No usability testing with real users has been done yet.</p>
 <p><img loading="lazy" alt="Executive PDF report, page 1 (fictional data)" src="images/report-pdf.png" /></p>
 <h2>Known limitations</h2>
 <ul>
