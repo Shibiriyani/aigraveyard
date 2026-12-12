@@ -63,10 +63,13 @@ export function VerdictLab() {
   useEffect(() => {
     setLoadError(false);
     fetch("/api/samples").then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d) => setSamples(d.initiatives)).catch(() => setLoadError(true));
+      .then((d) => {
+        const usable = (d?.initiatives ?? []).filter((s: Sample) => s?.inputs?.financials && s.inputs.scores && Array.isArray(s.inputs.risks));
+        if (usable.length) setSamples(usable); else setLoadError(true); // an older API without inputs: show the notice, never crash
+      }).catch(() => setLoadError(true));
   }, [attempt]);
 
-  const sample = samples?.find((s) => s.name === pick) ?? null;
+  const sample = samples?.find((s) => s.name === pick) ?? samples?.[0] ?? null;
   const baseAdoption = Math.round(((sample?.inputs.financials.adoption_rate as number | undefined) ?? 1) * 100);
 
   const reset = () => {
@@ -106,7 +109,7 @@ export function VerdictLab() {
   if (loadError) {
     return (
       <div role="alert" className="flex flex-col items-start gap-3 rounded-[20px] border border-rule bg-panel p-8 text-[14px] text-ink-2">
-        <p>The verdict lab is waking up. The free server sleeps when idle and takes about a minute to start.</p>
+        <p>The verdict lab can&apos;t reach the engine right now. The free server sleeps when idle and takes about a minute to start.</p>
         <button type="button" onClick={() => setAttempt((a) => a + 1)} className="rounded-[8px] border border-rule-strong px-3 py-1.5 font-medium hover:bg-sunk">Try again</button>
       </div>
     );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { TransitionLink } from "@/components/TransitionLink";
 import { Reveal } from "@/components/landing/Reveal";
+import { SectionBoundary } from "@/components/landing/SectionBoundary";
 import { ArrowRight, Calculator, ClipboardCheck, Code2, FileText, Scale, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { BrandMark } from "@/components/AppShell";
 import { SurvivalCurve } from "@/components/landing/SurvivalCurve";
@@ -51,7 +52,7 @@ export default function Landing() {
 
       <main id="main">
         <section aria-labelledby="hero-title" className="relative overflow-hidden">
-          <GraveyardScene className="absolute inset-x-0 bottom-0 h-[360px] lg:inset-y-0 lg:h-auto" />
+          <SectionBoundary label="3D scene" silent><GraveyardScene className="absolute inset-x-0 bottom-0 h-[360px] lg:inset-y-0 lg:h-auto" /></SectionBoundary>
           <div className="pointer-events-none relative mx-auto flex max-w-[1200px] flex-col px-5 pt-10 pb-[380px] sm:px-8 lg:min-h-[640px] lg:justify-center lg:pt-16 lg:pb-24">
             <div className="pointer-events-auto relative z-10 flex max-w-[560px] flex-col gap-6">
               <RotatingHeadline />
@@ -73,7 +74,7 @@ export default function Landing() {
         </section>
 
         <section aria-label="Survival curve of the sample portfolio" className="mx-auto max-w-[1200px] px-5 pt-12 pb-20 sm:px-8">
-          <Reveal><div className="mx-auto max-w-[860px]"><SurvivalCurve /></div></Reveal>
+          <Reveal><div className="mx-auto max-w-[860px]"><SectionBoundary label="survival curve"><SurvivalCurve /></SectionBoundary></div></Reveal>
         </section>
 
         <section aria-labelledby="race-title" className="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 pb-20 sm:px-8">
@@ -86,7 +87,7 @@ export default function Landing() {
               Hover a line to follow it.
             </p>
           </div></Reveal>
-          <Reveal delay={120}><BreakEvenRace /></Reveal>
+          <Reveal delay={120}><SectionBoundary label="break-even chart"><BreakEvenRace /></SectionBoundary></Reveal>
         </section>
 
         <section aria-labelledby="lab-title" className="border-y border-rule bg-sunk">
@@ -100,7 +101,7 @@ export default function Landing() {
                 the compliance risk on fraud detection.
               </p>
             </div></Reveal>
-            <Reveal delay={120}><VerdictLab /></Reveal>
+            <Reveal delay={120}><SectionBoundary label="verdict lab"><VerdictLab /></SectionBoundary></Reveal>
           </div>
         </section>
 
@@ -111,7 +112,7 @@ export default function Landing() {
             </h2>
             <p className="text-[16px] leading-relaxed text-ink-2">Move the sliders and the engine recalculates the returns as you go.</p>
           </div></Reveal>
-          <Reveal delay={120}><QuickEstimate /></Reveal>
+          <Reveal delay={120}><SectionBoundary label="estimator"><QuickEstimate /></SectionBoundary></Reveal>
         </section>
 
         <section aria-labelledby="how-title" className="border-y border-rule bg-panel">

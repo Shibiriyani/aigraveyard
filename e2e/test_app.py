@@ -152,6 +152,23 @@ def test_landing_page_links_into_demo(browser: Browser):
     ctx.close()
 
 
+def test_landing_survives_an_older_api(browser: Browser):
+    """Regression: the web app deployed before the API, whose /api/samples lacked `inputs`; the page crashed."""
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, bypass_csp=True)
+    pg = ctx.new_page()
+    errors: list[str] = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    old = {"initiatives": [{"name": "Fraud detection system", "recommendation": "Reassess", "score": 71.1, "npv": 570803,
+                            "roi": 1.6, "payback_years": 1.77, "risk_level": "Critical", "reasons": []}]}
+    pg.route("**/api/samples", lambda r: r.fulfill(status=200, json=old))
+    pg.goto(APP + "/")
+    expect(pg.get_by_role("heading", level=1)).to_be_visible()
+    expect(pg.get_by_text("The verdict lab can't reach the engine right now.")).to_be_visible()
+    expect(pg.get_by_role("heading", name="Test a bet of your own")).to_be_visible()   # the rest of the page still works
+    assert not errors, errors
+    ctx.close()
+
+
 # ---- Create via wizard, validation, persistence, evaluation, history ------------------------------
 
 def test_wizard_validation_create_persist_evaluate(page: Page):
