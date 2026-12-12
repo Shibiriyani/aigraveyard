@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Columns3, MoreHorizontal, Plus, Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { LifeLine, lifeLineCaption, lifeLineShort } from "@/components/LifeLine";
 import { ApiError, del, post, useApi } from "@/lib/api";
 import type { InitiativeList, InitiativeRow } from "@/lib/types";
 import { date, money, pct } from "@/lib/format";
@@ -106,27 +107,30 @@ export default function Inventory() {
       <div className="mb-3 empty:hidden"><FormErrors messages={actionError} /></div>
 
       {error ? <ErrorState messages={error.messages} onRetry={reload} /> : (
-        <div className="overflow-x-auto rounded-md border border-rule bg-panel">
+        <div className="overflow-x-auto rounded-[14px] border border-rule bg-panel">
           <table className="w-full min-w-[1080px] text-[13px]">
             <caption className="sr-only">AI initiatives, sortable</caption>
             <thead>
               <tr className="border-b border-rule-strong text-left text-[12px] text-ink-3">
                 <th className="w-10 py-2 pl-4"><span className="sr-only">Select</span></th>
                 {COLUMNS.map((c) => (
-                  <th key={c.key} aria-sort={sort === c.key ? (order === "asc" ? "ascending" : "descending") : "none"}
+                  <Fragment key={c.key}>
+                  <th aria-sort={sort === c.key ? (order === "asc" ? "ascending" : "descending") : "none"}
                     className={cx("py-2 pr-3 font-normal whitespace-nowrap", c.align === "right" && "text-right")}>
                     <button onClick={() => toggleSort(c.key)} className={cx("inline-flex items-center gap-1 hover:text-ink", sort === c.key && "font-semibold text-ink")}>
                       {c.label}
                       {sort === c.key && (order === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}
                     </button>
                   </th>
+                  {c.key === "npv" && <th className="py-2 pr-3 font-normal whitespace-nowrap"><TermLabel k="payback">Payback</TermLabel></th>}
+                  </Fragment>
                 ))}
                 <th className="py-2 pr-4 text-right font-normal">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading && !data && Array.from({ length: 6 }).map((_, i) => (
-                <tr key={i} className="border-b border-rule"><td colSpan={11} className="px-4 py-3"><Skeleton className="h-4 w-full" /></td></tr>
+                <tr key={i} className="border-b border-rule"><td colSpan={12} className="px-4 py-3"><Skeleton className="h-4 w-full" /></td></tr>
               ))}
               {data?.items.map((row) => (
                 <Row key={row.id} row={row} selected={selected.includes(row.id)}
@@ -200,9 +204,17 @@ function Row({ row, selected, onSelect, onEvaluate, onDuplicate, onArchive, onDe
         <span className="text-[12px] text-ink-3">{row.status}</span>
       </td>
       <td className="py-2.5 pr-3 text-ink-2">{row.department ?? "Unassigned"}</td>
-      <td className="py-2.5 pr-3 text-right">{money(row.investment, { compact: true })}</td>
-      <td className={cx("py-2.5 pr-3 text-right", neg(e?.roi))}>{e ? pct(e.roi) : ""}</td>
-      <td className={cx("py-2.5 pr-3 text-right", neg(e?.npv))}>{e ? money(e.npv, { compact: true }) : ""}</td>
+      <td className="py-2.5 pr-3 text-right whitespace-nowrap">{money(row.investment, { compact: true })}</td>
+      <td className={cx("py-2.5 pr-3 text-right whitespace-nowrap", neg(e?.roi))}>{e ? pct(e.roi) : ""}</td>
+      <td className={cx("py-2.5 pr-3 text-right whitespace-nowrap", neg(e?.npv))}>{e ? money(e.npv, { compact: true }) : ""}</td>
+      <td className="py-2.5 pr-3">
+        {e && (
+          <span className="flex items-center gap-2" title={lifeLineCaption(e.payback_years, 5, false)}>
+            <LifeLine paybackYears={e.payback_years} horizonKnown={false} showCaption={false} className="w-14" />
+            <span aria-hidden className={cx("text-[12px] whitespace-nowrap", e.payback_years == null ? "text-neg" : "text-ink-2")}>{lifeLineShort(e.payback_years)}</span>
+          </span>
+        )}
+      </td>
       <td className="py-2.5 pr-3 text-right font-semibold">{e ? e.score.toFixed(1) : ""}</td>
       <td className="py-2.5 pr-3">{e ? <RiskBadge level={e.risk_level} /> : ""}</td>
       <td className="py-2.5 pr-3">
@@ -213,7 +225,7 @@ function Row({ row, selected, onSelect, onEvaluate, onDuplicate, onArchive, onDe
       <td className="py-2.5 pr-4">
         <div className="flex items-center justify-end gap-1" ref={ref}>
           {!row.archived && <Button variant="ghost" onClick={onEvaluate}>{e ? "Re-evaluate" : "Evaluate"}</Button>}
-          <Link href={`/initiatives/${row.id}/edit`} className="inline-flex h-8 items-center rounded-[5px] px-2 text-[13px] text-ink-2 hover:bg-panel hover:text-ink">Edit</Link>
+          <Link href={`/initiatives/${row.id}/edit`} className="inline-flex h-8 items-center rounded-[8px] px-2 text-[13px] text-ink-2 hover:bg-panel hover:text-ink">Edit</Link>
           <span className="relative">
             <Button variant="ghost" aria-label={`More actions for ${row.name}`} aria-expanded={menu} onClick={() => setMenu(!menu)}><MoreHorizontal className="size-4" /></Button>
             {menu && (

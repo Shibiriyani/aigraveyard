@@ -14,7 +14,7 @@ export function RiskMatrix({ risks }: { risks: AssessedRisk[] }) {
             const sev = p * i;
             const here = risks.filter((r) => r.probability === p && r.impact === i);
             return (
-              <div key={`${p}-${i}`} className="relative min-h-[52px] rounded-[3px] p-1"
+              <div key={`${p}-${i}`} className="relative min-h-[52px] rounded-[5px] p-1"
                 style={{ background: `color-mix(in oklab, var(${bandVar(sev)}) ${here.length ? 30 : 12}%, var(--panel))` }}>
                 <span className="absolute right-1 bottom-0.5 text-[10px] text-ink-2">{sev}</span>
                 <div className="flex flex-col gap-0.5">

@@ -7,7 +7,7 @@ import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "case-study"
-IMAGES = ["overview-light", "evaluation", "assistant", "report-pdf", "overview-mobile", "financials-dark", "compare"]
+IMAGES = ["assistant", "compare", "evaluation", "financials-dark", "landing", "overview-dark", "overview-light", "overview-mobile", "report-pdf"]
 REPO = "https://github.com/Shibiriyani/aigraveyard/blob/main/docs/"
 
 CSS = """

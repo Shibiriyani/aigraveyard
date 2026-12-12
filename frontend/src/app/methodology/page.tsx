@@ -12,7 +12,7 @@ const SECTIONS = [
 ] as const;
 
 function Eq({ children }: { children: ReactNode }) {
-  return <div className="my-2 rounded-[4px] border border-rule bg-sunk px-3 py-2 font-display text-[16px] italic">{children}</div>;
+  return <div className="my-2 rounded-[6px] border border-rule bg-sunk px-3 py-2 font-display text-[16px] font-medium">{children}</div>;
 }
 
 export default function MethodologyPage() {

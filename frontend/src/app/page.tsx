@@ -1,152 +1,177 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ExportButtons } from "@/components/ExportMenu";
-import { Plus } from "lucide-react";
-import { useApi } from "@/lib/api";
-import type { PortfolioSummary } from "@/lib/types";
-import { money, num, pct } from "@/lib/format";
-import { BenefitsVsCosts, HorizontalBars, ImpactFeasibilityMatrix } from "@/components/charts";
-import { ButtonLink, EmptyState, ErrorState, Metric, PageHeader, Panel, RiskBadge, Skeleton, TermLabel, VerdictBadge, VerdictMark } from "@/components/ui";
+import { TransitionLink } from "@/components/TransitionLink";
+import { Reveal } from "@/components/landing/Reveal";
+import { ArrowRight, Calculator, ClipboardCheck, Code2, FileText, Scale, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { BrandMark } from "@/components/AppShell";
+import { SurvivalCurve } from "@/components/landing/SurvivalCurve";
+import { QuickEstimate } from "@/components/landing/QuickEstimate";
+import { RotatingHeadline } from "@/components/landing/RotatingHeadline";
+import { BreakEvenRace } from "@/components/landing/BreakEvenRace";
+import { VerdictLab } from "@/components/landing/VerdictLab";
+import dynamic from "next/dynamic";
 
-export default function Overview() {
-  const router = useRouter();
-  const { data, error, loading, reload } = useApi<PortfolioSummary>("/api/portfolio/summary");
+// The 3D hero loads after the page (no server render; three.js stays out of the first paint).
+const GraveyardScene = dynamic(() => import("@/components/landing/GraveyardScene"), { ssr: false });
 
-  const header = (
-    <PageHeader
-      title="Portfolio overview"
-      description="Every figure on this page is calculated by the backend from each initiative's latest base-case evaluation."
-      actions={<>
-        <ExportButtons base="/api/portfolio" label="Portfolio" disabled={!data?.evaluated_initiatives} />
-        <ButtonLink href="/initiatives/new" variant="primary"><Plus className="size-4" /> New initiative</ButtonLink>
-      </>}
-    />
-  );
+const CASE_STUDY = "https://shibiriyani.github.io/aigraveyard/";
+const SOURCE = "https://github.com/Shibiriyani/aigraveyard";
 
-  if (error) return <>{header}<ErrorState messages={error.messages} onRetry={reload} /></>;
-  if (loading && !data) return <>{header}<DashboardSkeleton /></>;
-  if (!data) return null;
 
-  if (data.evaluated_initiatives === 0) {
-    return (
-      <>
-        {header}
-        <EmptyState title="No evaluated initiatives yet"
-          action={<ButtonLink href="/initiatives/new" variant="primary">Add an initiative</ButtonLink>}>
-          The dashboard fills in once at least one initiative has been scored, given financial assumptions and evaluated.
-          {data.total_initiatives > 0 && ` You have ${data.total_initiatives} initiative(s) waiting for evaluation.`}
-        </EmptyState>
-      </>
-    );
-  }
+const STEPS = [
+  { Icon: ClipboardCheck, title: "Score", body: "Rate eight criteria, from business impact to data readiness and compliance exposure, against weights you control." },
+  { Icon: Calculator, title: "Model", body: "ROI, NPV, IRR, payback and break-even over three or five years, from the costs and benefits you enter." },
+  { Icon: Scale, title: "Decide", body: "A verdict with its reasons. Guardrails stop a negative NPV from reading as Pursue, and an unresolved critical risk caps it at Reassess." },
+];
 
-  const horizonText = data.horizons_years.length === 1 ? `${data.horizons_years[0]}-year horizon` : `horizons of ${data.horizons_years.join(", ")} years`;
-  const maxDist = Math.max(...data.recommendation_distribution.map((d) => d.count), 1);
+const TRUST = [
+  { Icon: Calculator, title: "Every number explained", body: "Each formula is shown filled in with the initiative's own figures." },
+  { Icon: ShieldCheck, title: "A tested engine", body: "Scores and financials come from deterministic Python with published formulas, checked on every push." },
+  { Icon: Sparkles, title: "AI that can't invent figures", body: "The optional assistant explains results; any number it quotes that the engine didn't produce is flagged." },
+  { Icon: UserRound, title: "Your own private demo", body: "Each visitor gets a separate workspace of sample data, with a reset button. No sign-up." },
+];
 
+export default function Landing() {
   return (
-    <>
-      {header}
+    <div className="min-h-screen bg-page text-ink">
+      <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
+        <Link href="/" className="flex items-center gap-2.5">
+          <BrandMark className="size-8 text-ink" />
+          <span className="font-display text-[19px] font-semibold tracking-[-0.02em]" style={{ viewTransitionName: "brand-word" }}><span className="text-accent">AI</span>graveyard</span>
+        </Link>
+        <nav aria-label="Site" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
+          <a href={CASE_STUDY} className="text-ink-2 hover:text-ink">Case study</a>
+          <a href={SOURCE} className="text-ink-2 hover:text-ink">Source code</a>
+          <TransitionLink href="/overview" className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-accent px-4 font-medium text-accent-ink hover:opacity-90">
+            Try the demo <ArrowRight className="size-4" aria-hidden />
+          </TransitionLink>
+        </nav>
+      </header>
 
-      <section aria-label="Key figures" className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-rule bg-rule sm:grid-cols-3 xl:grid-cols-6">
-        {[
-          <Metric key="n" label="AI initiatives" value={data.total_initiatives}
-            sub={data.not_evaluated ? `${data.evaluated_initiatives} evaluated, ${data.not_evaluated} not yet` : "All evaluated"} />,
-          <Metric key="inv" label="Projected investment" value={money(data.total_investment, { compact: true })} sub="One-time implementation cost" />,
-          <Metric key="ben" label="Annual benefits" value={money(data.annual_benefit, { compact: true })}
-            sub={`Less ${money(data.annual_operating_cost, { compact: true })} a year to operate`} />,
-          <Metric key="roi" label="Portfolio ROI" term="portfolioRoi" value={pct(data.portfolio_roi)} tone={data.portfolio_roi === null ? "muted" : data.portfolio_roi < 0 ? "neg" : undefined}
-            sub={data.portfolio_roi_note ?? `NPV ${money(data.portfolio_npv, { compact: true })} over ${horizonText}`} />,
-          <Metric key="score" label="Average opportunity score" term="score" value={num(data.average_score)} sub="Out of 100" />,
-          <Metric key="risk" label="High-risk initiatives" term="severity" value={data.high_risk.length} sub="Unresolved high or critical risk" />,
-        ].map((m, i) => <div key={i} className="bg-panel px-4 py-3.5">{m}</div>)}
-      </section>
+      <main id="main">
+        <section aria-labelledby="hero-title" className="relative overflow-hidden">
+          <GraveyardScene className="absolute inset-x-0 bottom-0 h-[360px] lg:inset-y-0 lg:h-auto" />
+          <div className="pointer-events-none relative mx-auto flex max-w-[1200px] flex-col px-5 pt-10 pb-[380px] sm:px-8 lg:min-h-[640px] lg:justify-center lg:pt-16 lg:pb-24">
+            <div className="pointer-events-auto relative z-10 flex max-w-[560px] flex-col gap-6">
+              <RotatingHeadline />
+              <p className="max-w-[540px] text-[18px] leading-relaxed text-ink-2">
+                AIgraveyard scores proposed AI initiatives on value, feasibility and risk, models their returns, and gives an
+                explainable verdict: pursue, pilot first, reassess or do not pursue.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <TransitionLink href="/overview" className="inline-flex h-12 items-center gap-2 rounded-[12px] bg-accent px-5 text-[15px] font-medium text-accent-ink hover:opacity-90">
+                  Try the demo <ArrowRight className="size-4" aria-hidden />
+                </TransitionLink>
+                <a href={CASE_STUDY} className="inline-flex h-12 items-center gap-2 rounded-[12px] border border-rule-strong px-5 text-[15px] font-medium hover:bg-panel">
+                  <FileText className="size-4" aria-hidden /> Read the case study
+                </a>
+              </div>
+              <p className="text-[13px] text-ink-3">No sign-up. The demo company and its initiatives are fictional.</p>
+            </div>
+          </div>
+        </section>
 
-      {(data.stale_evaluations > 0 || data.incomplete_financials > 0) && (
-        <p className="mt-3 text-[12.5px] text-ink-2">
-          {data.stale_evaluations > 0 && <><TermLabel k="stale">{data.stale_evaluations} evaluation(s) are stale</TermLabel>. </>}
-          {data.incomplete_financials > 0 && `${data.incomplete_financials} evaluation(s) have incomplete financial assumptions. `}
-          <Link href="/initiatives" className="text-accent underline underline-offset-2">Review in the inventory</Link>
-        </p>
-      )}
+        <section aria-label="Survival curve of the sample portfolio" className="mx-auto max-w-[1200px] px-5 pt-12 pb-20 sm:px-8">
+          <Reveal><div className="mx-auto max-w-[860px]"><SurvivalCurve /></div></Reveal>
+        </section>
 
-      <div className="mt-6 grid gap-5 xl:grid-cols-[1.65fr_1fr]">
-        <Panel title="Business impact versus technical feasibility" aside="Select a point to open it">
-          <ImpactFeasibilityMatrix points={data.matrix} onSelect={(id) => router.push(`/initiatives/${id}`)} />
-        </Panel>
+        <section aria-labelledby="race-title" className="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 pb-20 sm:px-8">
+          <Reveal><div className="flex max-w-[680px] flex-col gap-3">
+            <h2 id="race-title" className="font-display text-[32px] leading-tight font-semibold tracking-[-0.03em] sm:text-[38px]">
+              Watch them race to break-even
+            </h2>
+            <p className="text-[16px] leading-relaxed text-ink-2">
+              Every bet starts underwater. The engine tracks when each one climbs back above zero, and which never do.
+              Hover a line to follow it.
+            </p>
+          </div></Reveal>
+          <Reveal delay={120}><BreakEvenRace /></Reveal>
+        </section>
 
-        <div className="flex flex-col gap-5">
-          <Panel title="Recommendations">
-            <ul className="flex flex-col gap-2.5">
-              {data.recommendation_distribution.map((d) => (
-                <li key={d.status} className="grid grid-cols-[120px_1fr_24px] items-center gap-3">
-                  <span className="flex items-center gap-1.5"><VerdictMark verdict={d.status} /> {d.status}</span>
-                  <span className="h-2.5 rounded-sm bg-sunk ring-1 ring-rule">
-                    <span className="block h-full rounded-sm" style={{ width: `${(d.count / maxDist) * 100}%`, background: "var(--ink-3)" }} />
+        <section aria-labelledby="lab-title" className="border-y border-rule bg-sunk">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 py-20 sm:px-8">
+            <Reveal><div className="flex max-w-[680px] flex-col gap-3">
+              <h2 id="lab-title" className="font-display text-[32px] leading-tight font-semibold tracking-[-0.03em] sm:text-[38px]">
+                What would change the verdict?
+              </h2>
+              <p className="text-[16px] leading-relaxed text-ink-2">
+                Resolve a risk, cut the cost or change adoption, and the engine re-runs the evaluation as you go. Try resolving
+                the compliance risk on fraud detection.
+              </p>
+            </div></Reveal>
+            <Reveal delay={120}><VerdictLab /></Reveal>
+          </div>
+        </section>
+
+        <section aria-labelledby="estimate-title" className="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 py-20 sm:px-8">
+          <Reveal><div className="flex max-w-[640px] flex-col gap-3">
+            <h2 id="estimate-title" className="font-display text-[32px] leading-tight font-semibold tracking-[-0.03em] sm:text-[38px]">
+              Test a bet of your own
+            </h2>
+            <p className="text-[16px] leading-relaxed text-ink-2">Move the sliders and the engine recalculates the returns as you go.</p>
+          </div></Reveal>
+          <Reveal delay={120}><QuickEstimate /></Reveal>
+        </section>
+
+        <section aria-labelledby="how-title" className="border-y border-rule bg-panel">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-5 py-16 sm:px-8">
+            <Reveal><h2 id="how-title" className="max-w-[640px] font-display text-[32px] leading-tight font-semibold tracking-[-0.03em] sm:text-[38px]">
+              From proposal to verdict in three steps
+            </h2></Reveal>
+            <ol className="grid gap-8 md:grid-cols-3">
+              {STEPS.map(({ Icon, title, body }, i) => (
+                <li key={title}><Reveal delay={i * 140} className="flex flex-col gap-3">
+                  <span className="flex items-center gap-3">
+                    <span className="flex size-10 items-center justify-center rounded-[12px] bg-accent-soft text-accent"><Icon className="size-5" aria-hidden /></span>
+                    <span className="text-[13px] font-medium text-ink-3">Step {i + 1}</span>
                   </span>
-                  <span className="text-right font-semibold">{d.count}</span>
-                </li>
+                  <h3 className="font-display text-[22px] font-semibold tracking-[-0.02em]">{title}</h3>
+                  <p className="text-[15px] leading-relaxed text-ink-2">{body}</p>
+                </Reveal></li>
               ))}
-            </ul>
-          </Panel>
-          <Panel title="High-risk initiatives" aside={`${data.high_risk.length} of ${data.evaluated_initiatives}`}>
-            {data.high_risk.length === 0 ? <p className="text-ink-2">No evaluated initiative has an unresolved high or critical risk.</p> : (
-              <ul className="divide-y divide-rule">
-                {data.high_risk.sort((a, b) => (a.risk_level === "Critical" ? -1 : b.risk_level === "Critical" ? 1 : 0)).map((r) => (
-                  <li key={r.id} className="flex items-center justify-between gap-3 py-2">
-                    <Link href={`/initiatives/${r.id}`} className="hover:underline">{r.name}</Link>
-                    <RiskBadge level={r.risk_level} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
+            </ol>
+          </div>
+        </section>
+
+        <section aria-labelledby="trust-title" className="mx-auto flex max-w-[1200px] flex-col gap-10 px-5 py-16 sm:px-8">
+          <Reveal><h2 id="trust-title" className="max-w-[640px] font-display text-[32px] leading-tight font-semibold tracking-[-0.03em] sm:text-[38px]">
+            Built to be checked, not just believed
+          </h2></Reveal>
+          <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {TRUST.map(({ Icon, title, body }, i) => (
+              <Reveal key={title} delay={i * 110} className="flex gap-4">
+                <Icon className="mt-1 size-5 shrink-0 text-accent" aria-hidden />
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="text-[17px] font-semibold">{title}</h3>
+                  <p className="text-[15px] leading-relaxed text-ink-2">{body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal><div className="flex flex-col items-start gap-5 rounded-[20px] bg-accent-soft p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
+            <p className="max-w-[560px] font-display text-[24px] leading-snug font-semibold tracking-[-0.02em]">
+              Explore the sample portfolio, or add an initiative of your own and watch the verdict change.
+            </p>
+            <TransitionLink href="/overview" className="inline-flex h-12 shrink-0 items-center gap-2 rounded-[12px] bg-accent px-5 text-[15px] font-medium text-accent-ink hover:opacity-90">
+              Try the demo <ArrowRight className="size-4" aria-hidden />
+            </TransitionLink>
+          </div></Reveal>
+        </section>
+      </main>
+
+      <footer className="border-t border-rule">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-5 py-8 text-[13px] text-ink-3 sm:px-8">
+          <p>
+            Built by <a href="https://shivanipuram.me" className="text-ink-2 underline underline-offset-2 hover:text-ink">Shivani Puram</a>.
+            All companies, initiatives and figures in the demo are fictional.
+          </p>
+          <p className="flex items-center gap-4">
+            <a href={SOURCE} className="flex items-center gap-1.5 hover:text-ink"><Code2 className="size-4" aria-hidden /> Source</a>
+            <a href="/api-docs" className="hover:text-ink">API documentation</a>
+          </p>
         </div>
-      </div>
-
-      <div className="mt-5 grid gap-5 xl:grid-cols-[1.65fr_1fr]">
-        <Panel title="Top-ranked opportunities" bodyClass="p-0 overflow-x-auto">
-          <table className="w-full min-w-[560px] text-[13px]">
-            <thead>
-              <tr className="border-b border-rule text-left text-[12px] text-ink-3">
-                <th className="px-4 py-2 font-normal">Rank</th><th className="py-2 font-normal">Initiative</th>
-                <th className="py-2 text-right font-normal">Score</th><th className="py-2 text-right font-normal">NPV</th>
-                <th className="px-4 py-2 font-normal">Recommendation</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.top_ranked.map((t, i) => (
-                <tr key={t.id} className="border-b border-rule last:border-0 hover:bg-sunk">
-                  <td className="px-4 py-2.5 text-ink-3">{i + 1}</td>
-                  <td className="py-2.5"><Link href={`/initiatives/${t.id}`} className="font-medium hover:underline">{t.name}</Link>
-                    <div className="text-[12px] text-ink-3">{t.department}</div></td>
-                  <td className="py-2.5 text-right font-semibold">{t.score.toFixed(1)}</td>
-                  <td className={`py-2.5 text-right ${t.npv != null && t.npv < 0 ? "text-neg" : ""}`}>{money(t.npv ?? null, { compact: true })}</td>
-                  <td className="px-4 py-2.5"><VerdictBadge verdict={t.recommendation} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Panel>
-        <Panel title="Investment by department">
-          <HorizontalBars data={data.investment_by_department} labelKey="department" valueKey="investment" />
-        </Panel>
-      </div>
-
-      <Panel className="mt-5" title="Financial benefits versus costs" aside={`Totals over each initiative's ${horizonText}`}>
-        <BenefitsVsCosts data={data.benefits_vs_costs} />
-        <p className="mt-2 text-[12px] text-ink-3">Costs include the one-time investment plus operating costs from go-live. Benefits are undiscounted; see NPV for the time value of money.</p>
-      </Panel>
-    </>
-  );
-}
-
-function DashboardSkeleton() {
-  return (
-    <div className="flex flex-col gap-5" aria-busy>
-      <Skeleton className="h-[86px] w-full" />
-      <div className="grid gap-5 xl:grid-cols-[1.65fr_1fr]"><Skeleton className="h-[400px]" /><Skeleton className="h-[400px]" /></div>
+      </footer>
     </div>
   );
 }

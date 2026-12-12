@@ -70,6 +70,16 @@ All figures come from saved evaluation snapshots; scenarios are recomputed at ex
 | GET | `/api/assistant/status` | Whether the optional AI assistant is configured, and its tasks. No token needed. |
 | POST | `/api/assistant` | `{task, initiative_id?, question?, business_context?}`. Returns labelled AI text plus `figure_check.verified` / `unverified`. `503` when not configured, `502` on provider failure. |
 
+## Stateless engine (no token)
+
+Used by the landing page. Nothing is stored.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/financials` | Financial analysis of the given inputs (NPV, ROI, IRR, payback, cash flows). Powers "Test a bet of your own". |
+| POST | `/api/evaluate` | Full evaluation (score, financials, risks, recommendation with reasons) of the given inputs. Powers the verdict lab. |
+| GET | `/api/samples` | The fictional sample portfolio, evaluated, with each sample's inputs and cash flows so a client can re-run them with changes. |
+
 ## Health
 
 | Method | Path | Purpose |

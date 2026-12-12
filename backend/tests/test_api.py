@@ -42,3 +42,22 @@ def test_samples_are_labelled_fictional_and_cover_all_outcomes():
     assert all(i["is_sample"] for i in body["initiatives"])
     statuses = {i["recommendation"] for i in body["initiatives"]}
     assert {"Pursue", "Pilot first", "Reassess", "Do not pursue"} <= statuses
+
+
+def test_sample_inputs_round_trip_through_evaluate():
+    """A client re-running a sample's inputs through POST /evaluate gets the same verdict (the landing page's verdict lab relies on this)."""
+    for s in client.get("/api/samples").json()["initiatives"]:
+        ev = client.post("/api/evaluate", json=s["inputs"]).json()
+        assert ev["recommendation"]["status"] == s["recommendation"]
+        assert round(ev["financials"]["npv"]) == s["npv"]
+        assert ev["financials"]["cash_flows"] == s["cash_flows"]
+
+
+def test_resolving_a_critical_risk_lifts_the_cap():
+    """Fraud detection is capped at Reassess by an unresolved critical risk; resolving it lets the score band decide."""
+    fraud = next(s for s in client.get("/api/samples").json()["initiatives"] if s["name"] == "Fraud detection system")
+    assert fraud["recommendation"] == "Reassess"
+    inputs = fraud["inputs"]
+    for r in inputs["risks"]:
+        r["status"] = "resolved"
+    assert client.post("/api/evaluate", json=inputs).json()["recommendation"]["status"] == "Pilot first"

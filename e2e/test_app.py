@@ -50,7 +50,7 @@ def page(browser: Browser):
     pg = ctx.new_page()
     errors: list[str] = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.goto(APP + "/")
+    pg.goto(APP + "/overview")
     expect(pg.get_by_role("heading", name="Portfolio overview")).to_be_visible()
     pg.wait_for_function("localStorage.getItem('aigraveyard.workspace-token') !== null")
     settle(pg)
@@ -71,11 +71,14 @@ def api(page: Page, path: str, method: str = "GET", body=None):
 
 
 def money_compact(v: float) -> str:
+    """Mirror of frontend money(v, {compact: true}): trailing zeros are trimmed only after a decimal point."""
+    def trim(x: str) -> str:
+        return x.rstrip("0").rstrip(".") if "." in x else x
     a = abs(v)
     if a >= 1e6:
-        s = f"{a / 1e6:.2f}".rstrip("0").rstrip(".") + "M"
+        s = trim(f"{a / 1e6:.{1 if a >= 1e7 else 2}f}") + "M"
     else:
-        s = f"{a / 1e3:.{0 if a >= 1e5 else 1}f}".rstrip("0").rstrip(".") + "k"
+        s = trim(f"{a / 1e3:.{0 if a >= 1e5 else 1}f}") + "k"
     return ("−" if v < 0 else "") + "$" + s
 
 
@@ -89,6 +92,64 @@ def test_dashboard_shows_backend_aggregates(page: Page):
     expect(kpis).to_contain_text(f"{round(s['portfolio_roi'] * 100)}%")
     expect(kpis).to_contain_text(f"{s['average_score']:.1f}")
     expect(page.get_by_text("Demo workspace.")).to_be_visible()                  # fictional data labelled
+
+
+# ---- Landing page --------------------------------------------------------------------------------
+
+def test_landing_page_links_into_demo(browser: Browser):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, bypass_csp=True)
+    pg = ctx.new_page()
+    pg.goto(APP + "/")
+    expect(pg.get_by_role("heading", level=1)).to_have_accessible_name("Know which AI bets will pay off before you fund them.")
+    expect(pg.get_by_text("Northbridge Meridian Group is fictional.")).to_be_visible()       # sample data labelled
+    expect(pg.get_by_text("Pays back in 1.2 years")).to_be_attached()                         # life line has a text equivalent
+    # Interactive survival curve: horizon toggle and per-initiative explanation
+    expect(pg.get_by_text("5 of 8 sample bets pay back within 5 years.")).to_be_visible()
+    pg.get_by_role("radio", name="3 years").first.click()
+    expect(pg.get_by_text("3 of 8 sample bets pay back within 3 years.")).to_be_visible()
+    pg.get_by_role("button", name=re.compile(r"^Fraud detection system Reassess")).click()
+    expect(pg.get_by_text("unresolved critical compliance risk caps it at Reassess")).to_be_visible()
+
+    # Live estimate: the figures shown are the engine's, for the slider values chosen
+    est = pg.get_by_role("form", name="Your AI initiative")
+    est.get_by_label("Implementation cost").fill("100000")
+    est.get_by_label("Monthly running cost").fill("2000")
+    est.get_by_label("Annual savings").fill("90000")
+    engine = pg.evaluate("""async () => (await (await fetch('/api/financials', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({implementation_cost: 100000, monthly_operating_cost: 2000, annual_savings: 90000, horizon_years: 5})})).json())""")
+    expect(pg.get_by_test_id("estimate-npv")).to_have_text(money_compact(engine["npv"]))
+    expect(pg.get_by_text(f"Pays back in {engine['payback_years']:.1f} years")).to_be_visible()
+
+    # Break-even race: the static chart data matches the engine's live results for the samples
+    samples = {x["name"]: x for x in pg.evaluate("async () => (await (await fetch('/api/samples')).json()).initiatives")}
+    race = pg.get_by_role("list", name="Payback by initiative").get_by_role("listitem")
+    expect(race).to_have_count(8)
+    for i in range(8):
+        name = race.nth(i).locator("span.font-medium").inner_text()
+        pb = samples[name]["payback_years"]
+        expect(race.nth(i)).to_contain_text(f"Breaks even at {pb:.1f} years" if pb is not None else "Never breaks even in 5 years")
+
+    # Verdict lab: resolving fraud detection's critical compliance risk lifts the Reassess cap, per the engine
+    expect(pg.get_by_test_id("lab-verdict")).to_contain_text("Reassess")
+    pg.get_by_role("switch", name=re.compile("Regulatory compliance")).check(force=True)
+    expect(pg.get_by_test_id("lab-verdict")).to_contain_text("Pilot first")
+    expect(pg.get_by_text("Was Reassess with the sample's own inputs.")).to_be_visible()
+
+    # Scroll reveal: a section below the fold ends fully visible once scrolled to
+    trust = pg.get_by_role("heading", name="Built to be checked, not just believed")
+    trust.scroll_into_view_if_needed()
+    expect(trust).to_be_in_viewport()
+    pg.wait_for_function("""() => { const h = [...document.querySelectorAll('h2')].find(e => e.textContent.startsWith('Built to be checked'));
+        return getComputedStyle(h.parentElement).opacity === '1'; }""")
+
+    # Page transition: the click goes through the View Transitions API and lands on the dashboard (same document)
+    pg.evaluate("""() => { window.__vt = 0; const o = document.startViewTransition?.bind(document);
+        if (o) document.startViewTransition = (cb) => { window.__vt++; return o(cb); }; }""")
+    pg.get_by_role("main").get_by_role("link", name="Try the demo").first.click()
+    expect(pg).to_have_url(re.compile(r"/overview$"))
+    assert pg.evaluate("window.__vt") == 1, "expected one view transition on the way into the demo"
+    expect(pg.get_by_role("heading", name="Portfolio overview")).to_be_visible()
+    ctx.close()
 
 
 # ---- Create via wizard, validation, persistence, evaluation, history ------------------------------
@@ -134,6 +195,7 @@ def test_wizard_validation_create_persist_evaluate(page: Page):
     page.get_by_role("button", name="Save and continue").click()
 
     expect(page.get_by_role("heading", name="Review and evaluate")).to_be_visible()
+    expect(page).to_have_url(re.compile(r"step=6"))           # the step is in the URL before we reload
 
     # Persistence: a full reload resumes at the same step and shows what was saved in PostgreSQL
     page.reload()
@@ -272,7 +334,7 @@ def test_unknown_initiative_shows_clear_error(page: Page):
 
 def test_api_failure_shows_error_state(page: Page):
     page.route("**/api/portfolio/summary", lambda r: r.fulfill(status=500, body="{}", content_type="application/json"))
-    page.goto(APP + "/")
+    page.goto(APP + "/overview")
     expect(page.get_by_role("alert").filter(has_text="could not complete")).to_contain_text("The server could not complete this request")
     expect(page.get_by_role("button", name="Try again")).to_be_visible()
 
@@ -283,10 +345,10 @@ def test_api_failure_shows_error_state(page: Page):
 def test_no_horizontal_overflow(browser: Browser, width: int):
     ctx = browser.new_context(viewport={"width": width, "height": 900}, bypass_csp=True)
     pg = ctx.new_page()
-    pg.goto(APP + "/")
+    pg.goto(APP + "/overview")
     pg.wait_for_function("localStorage.getItem('aigraveyard.workspace-token') !== null")
     first = api(pg, "/api/initiatives?q=fraud")["json"]["items"][0]["id"]
-    for path in ["/", "/initiatives", f"/initiatives/{first}", f"/financials?id={first}", "/compare", "/settings",
+    for path in ["/", "/overview", "/initiatives", f"/initiatives/{first}", f"/financials?id={first}", "/compare", "/settings",
                  "/methodology", "/initiatives/new"]:
         pg.goto(APP + path)
         settle(pg)
@@ -309,7 +371,7 @@ def test_pdf_and_csv_downloads(page: Page):
     with page.expect_download() as dl:
         page.get_by_role("button", name="CSV").click()
     assert "section,metric" in pathlib.Path(dl.value.path()).read_text()
-    page.goto(APP + "/")
+    page.goto(APP + "/overview")
     with page.expect_download() as dl:
         page.get_by_role("button", name="Portfolio PDF").click()
     assert pathlib.Path(dl.value.path()).read_bytes()[:5] == b"%PDF-"
@@ -348,19 +410,22 @@ def test_no_axe_violations(browser: Browser, theme: str):
         pytest.skip("axe-core not installed (npm ci in frontend/).")
     ctx = browser.new_context(viewport={"width": 1440, "height": 900}, bypass_csp=True)
     pg = ctx.new_page()
-    pg.goto(APP + "/")
+    pg.goto(APP + "/overview")
     pg.evaluate(f"localStorage.setItem('aigraveyard.theme', '{theme}')")
     pg.wait_for_function("localStorage.getItem('aigraveyard.workspace-token') !== null")
     items = api(pg, "/api/initiatives?page_size=100")["json"]["items"]
     fid = next(i["id"] for i in items if i["name"] == "Fraud detection system")
-    paths = ["/", "/initiatives", "/initiatives/new", f"/initiatives/{fid}", f"/initiatives/{fid}/edit?step=5",
+    paths = ["/", "/overview", "/initiatives", "/initiatives/new", f"/initiatives/{fid}", f"/initiatives/{fid}/edit?step=5",
              f"/financials?id={fid}", f"/compare?ids={','.join(i['id'] for i in items[:3])}", "/settings",
              "/methodology", "/assistant"]
     problems = []
     for path in paths:
         pg.goto(APP + path)
         settle(pg)
-        pg.wait_for_timeout(400)
+        # Scroll through the page as a visitor would, so scroll-revealed content is audited in its final, visible state.
+        pg.evaluate("""async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y);
+            await new Promise(r => setTimeout(r, 60)); } window.scrollTo(0, 0); }""")
+        pg.wait_for_timeout(1200)
         pg.add_script_tag(path=str(AXE))
         res = pg.evaluate("axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}})")
         problems += [f"{path}: {v['id']} ({v['impact']}) x{len(v['nodes'])}" for v in res["violations"]]

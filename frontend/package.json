@@ -10,19 +10,22 @@
     "test:e2e": "cd .. && pytest e2e"
   },
   "dependencies": {
-    "@fontsource-variable/newsreader": "5.3.1",
-    "@fontsource-variable/schibsted-grotesk": "5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "5.3.1",
+    "@fontsource-variable/figtree": "5.3.1",
+    "@react-three/fiber": "9.8.2",
     "lucide-react": "1.89.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "recharts": "3.11.3"
+    "recharts": "3.11.3",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
     "axe-core": "^4.14.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"

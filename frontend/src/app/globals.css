@@ -1,70 +1,74 @@
 @import "tailwindcss";
-@import "@fontsource-variable/schibsted-grotesk";
-@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/figtree";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ---------------------------------------------------------------------------
-   Tokens: "stone & lichen". Cool limestone surfaces, a moss accent, no shadows.
-   Verdict ramp (validated ordinal, one hue): Pursue darkest/most emphatic in
-   light mode, brightest in dark mode. Risk uses the fixed status palette and
-   always ships with an icon + label.
+   Tokens: "survival curve". Fintech white or deep navy, electric indigo for what
+   lives, coral for where value flatlines. Dark is the default theme.
+   Verdict ramp (validated ordinal, one hue, indigo): Pursue darkest/most emphatic
+   in light mode, brightest in dark mode. Risk uses the fixed status palette and
+   always ships with an icon + label. Benefits (indigo) vs costs (coral) validated
+   as a categorical pair in both modes.
 --------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
-  --page: #eef0ec;
+  --page: #f6f7f9;
   --panel: #ffffff;
-  --sunk: #f5f6f3;
-  --ink: #171c20;
-  --ink-2: #4b545b;
-  --ink-3: #5b646b; /* 4.9:1 on --page, 5.7:1 on --panel */
-  --rule: #d9ddd7;
-  --rule-strong: #b9c0ba;
-  --accent: #46651c;
+  --sunk: #f2f4f7;
+  --ink: #101828;
+  --ink-2: #475467;
+  --ink-3: #5d6679;
+  --rule: #e4e7ec;
+  --rule-strong: #c4cad5;
+  --accent: #3d3bf3;
   --accent-ink: #ffffff;
-  --accent-soft: #e5ecd8;
-  --neg: #b42318;
-  --focus: #2f64a8;
+  --accent-soft: #eeeefe;
+  --coral: #e4572e;
+  --neg: #c4320a;
+  --focus: #3d3bf3;
 
-  --v-pursue: #2e470f;
-  --v-pilot: #557428;
-  --v-reassess: #7f9c4c;
-  --v-dnp: #a2b67c;
+  --v-pursue: #22208a;
+  --v-pilot: #4644ee;
+  --v-reassess: #7674f5;
+  --v-dnp: #a9a7f9;
 
   --s-good: #0aac23;
   --s-warning: #fbb315;
   --s-serious: #f18a59;
   --s-critical: #dc3c3d;
 
-  --series-1: #257de0; /* benefits */
-  --series-2: #f47230; /* costs */
-  --grid: #e4e7e2;
+  --series-1: #4644ee; /* benefits */
+  --series-2: #e4572e; /* costs */
+  --grid: #eceef2;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --page: #111517;
-  --panel: #191e21;
-  --sunk: #15191c;
-  --ink: #e6e9e6;
-  --ink-2: #aab2b7;
-  --ink-3: #8b949a;
-  --rule: #2a3135;
-  --rule-strong: #3d464b;
-  --accent: #a6c66e;
-  --accent-ink: #141a0b;
-  --accent-soft: #243015;
-  --neg: #f08473;
-  --focus: #7fb0ec;
+  --page: #0b1020;
+  --panel: #121831;
+  --sunk: #0e1428;
+  --ink: #e8eaf2;
+  --ink-2: #b3b9cc;
+  --ink-3: #959cb3;
+  --rule: #232b47;
+  --rule-strong: #38426a;
+  --accent: #8b8aff;
+  --accent-ink: #0b1020;
+  --accent-soft: #22245a;
+  --coral: #f2683d;
+  --neg: #ff8f6b;
+  --focus: #a5a4ff;
 
-  --v-pursue: #d3e5ac;
-  --v-pilot: #a9c773;
-  --v-reassess: #7d9c47;
-  --v-dnp: #56702e;
+  --v-pursue: #d2d1ff;
+  --v-pilot: #9493ff;
+  --v-reassess: #5f5de8;
+  --v-dnp: #3e3ca8;
 
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --grid: #252b2f;
+  --series-1: #8b8aff;
+  --series-2: #f2683d;
+  --grid: #1b2340;
 }
 
 @theme inline {
@@ -80,9 +84,10 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-neg: var(--neg);
+  --color-coral: var(--coral);
   --color-focus: var(--focus);
-  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Newsreader Variable", Georgia, serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -108,7 +113,21 @@ body {
   background: var(--accent-soft);
 }
 
+/* Landing page motion: entrances for values that change. */
+@keyframes rise-in { from { opacity: 0; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
+.anim-rise { animation: rise-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.anim-progress { transform-origin: left; animation: progress-fill linear both; }
+
+/* Page transitions (View Transitions API): old page fades out, new page rises in, logo glides between pages. */
+@keyframes vt-out { to { opacity: 0; transform: scale(0.985); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+::view-transition-old(root) { animation: vt-out 260ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both; }
+::view-transition-group(brand-mark), ::view-transition-group(brand-word) { animation-duration: 560ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

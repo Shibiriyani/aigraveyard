@@ -94,6 +94,9 @@ def get_samples():
             "payback_years": ev["financials"]["payback_years"],
             "recommendation": ev["recommendation"]["status"],
             "reasons": ev["recommendation"]["reasons"] + ev["recommendation"]["overrides"],
+            "cash_flows": ev["financials"]["cash_flows"],
+            # The fictional inputs, so a client can re-run them through POST /evaluate with changes ("what if").
+            "inputs": {"scores": item["scores"], "financials": item["financials"], "risks": item["risks"]},
         })
     results.sort(key=lambda x: x["score"], reverse=True)
     return {"notice": data["_notice"], "organization": data["organization"], "initiatives": results}

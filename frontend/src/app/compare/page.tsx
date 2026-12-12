@@ -64,7 +64,7 @@ function Compare() {
           {ids.map((id) => {
             const name = list.data?.items.find((i) => i.id === id)?.name ?? cmp.data?.items.find((i) => i.id === id)?.name ?? "…";
             return (
-              <span key={id} className="inline-flex h-8 items-center gap-1 rounded-[5px] border border-rule-strong bg-sunk pr-1 pl-2.5 text-[13px]">
+              <span key={id} className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-rule-strong bg-sunk pr-1 pl-2.5 text-[13px]">
                 {name}
                 <button aria-label={`Remove ${name}`} onClick={() => setIds(ids.filter((x) => x !== id))} className="rounded p-1 hover:bg-panel"><X className="size-3.5" /></button>
               </span>
@@ -139,7 +139,7 @@ function Compare() {
                       const x = c.criteria?.find((k) => k.key === cr.key);
                       return (
                         <td key={c.id} className={cx("px-3 py-1.5", hover === c.id && "bg-sunk")}>
-                          {x ? <span className="inline-flex min-w-[64px] items-center justify-between gap-2 rounded-[3px] px-2 py-1"
+                          {x ? <span className="inline-flex min-w-[64px] items-center justify-between gap-2 rounded-[5px] px-2 py-1"
                             style={{ background: `color-mix(in oklab, var(--accent) ${Math.round((x.favourable_score / 10) * 32)}%, var(--panel))` }}>
                             <span>{x.favourable_score}</span><span className="text-[11px]">{x.points.toFixed(1)} pts</span></span> : "n/a"}
                         </td>

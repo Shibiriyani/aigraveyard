@@ -9,10 +9,11 @@ AIgraveyard is a decision-support web application for evaluating proposed AI ini
 > **Fictional data:** the demo organisation (Northbridge Meridian Group) and all its initiatives are invented for demonstration.
 > **Live demo:** [aigraveyard.shivanipuram.me](https://aigraveyard.shivanipuram.me). Fictional sample data, a private workspace per visitor, no sign-up. Hosted on Vercel (web), Render (API) and Neon (PostgreSQL), all on free plans, so the first visit after a quiet spell can take about a minute while the API wakes up. Smoke-tested December 10, 2026 ([checklist](docs/deployment.md#34-smoke-test-do-this-before-sharing-the-link)).
 
-![Portfolio overview](docs/screenshots/overview-light.png)
+![Portfolio overview](docs/screenshots/overview-dark.png)
 
 ## Features
 
+- **Landing page** with a 3D graveyard of the sample portfolio (WebGL), a "survival curve" of the sample portfolio and a link into the demo.
 - **Overview dashboard:** investment, benefits, portfolio ROI (from totals, not averaged), recommendation mix, impact-versus-feasibility matrix, department spend, benefits versus costs. Portfolio PDF and CSV export.
 - **Opportunity inventory:** search, filter, sort and paginate; evaluate, edit, duplicate, archive, delete; compare 2–6 initiatives.
 - **Six-step wizard** with drafts saved at each step and a live financial preview from the backend.
@@ -80,7 +81,7 @@ Latest local run (December 10, 2026): **132 backend tests passed** (engine, API,
 
 ## Tech stack
 
-Next.js 16 · TypeScript · Tailwind CSS 4 · Recharts · FastAPI · Pydantic · SQLAlchemy 2.1 · Alembic · PostgreSQL · ReportLab · pytest · Playwright · axe-core · GitHub Actions
+Next.js 16 · TypeScript · Tailwind CSS 4 · three.js (React Three Fiber) · Recharts · FastAPI · Pydantic · SQLAlchemy 2.1 · Alembic · PostgreSQL · ReportLab · pytest · Playwright · axe-core · GitHub Actions
 
 ## Limitations
 

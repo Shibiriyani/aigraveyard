@@ -167,7 +167,7 @@ function Formula({ name, f, v }: { name: string; f: string; v: string }) {
   return (
     <div>
       <div className="font-semibold">{name}</div>
-      <div className="mt-0.5 font-display text-[15px] text-ink-2 italic">{f}</div>
+      <div className="mt-0.5 font-display text-[15px] font-medium text-ink-2">{f}</div>
       <div className="mt-0.5 text-ink-2">{v}</div>
     </div>
   );

@@ -417,7 +417,7 @@ function ScoreGroup({ keys, criteria, scores, setScore }: {
             <div role="radiogroup" aria-label={`${c.name} rating`} className="flex flex-wrap gap-1">
               {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                 <button key={n} type="button" role="radio" aria-checked={v === n} onClick={() => setScore(k, n)}
-                  className={cx("h-8 w-9 rounded-[4px] border text-[13px]",
+                  className={cx("h-8 w-9 rounded-[6px] border text-[13px]",
                     v === n ? "border-accent bg-accent font-semibold text-accent-ink" : "border-rule-strong bg-panel text-ink-2 hover:border-ink-3")}>
                   {n}
                 </button>

@@ -8,7 +8,9 @@ Source code and documentation: [github.com/Shibiriyani/aigraveyard](https://gith
 
 > All organisations, initiatives and figures shown are **fictional sample data** created for this project. No real company, customer, user, saving or result is described.
 
-![Portfolio overview](screenshots/overview-light.png)
+![Landing page](screenshots/landing.png)
+
+![Portfolio overview](screenshots/overview-dark.png)
 
 ## The problem
 
@@ -57,7 +59,10 @@ What the evidence suggests, stated cautiously:
 ## Design decisions
 
 - **The verdict is the centrepiece.** The evaluation page leads with the recommendation, the band the score alone would give, and a numbered list of reasons, including any guardrail that lowered it.
-- **Restraint over decoration.** Cool limestone surfaces, a single moss accent, bordered panels without shadows, and a serif face only for titles and verdicts. Undefined numbers read "n/a", never 0.
+- **A visual identity from the subject.** The "survival curve" look: deep navy by default (with a light mode), electric indigo for what pays back, coral where value never returns, and an arch monogram logo, an "A" shaped like a headstone with an "I" as its doorway. On the landing page and in the inventory, each initiative gets a life line: neutral while it repays, indigo once it has paid back, coral if it never does, always with the payback in words too. Undefined numbers read "n/a", never 0.
+- **A 3D hero built from the data.** The fictional sample portfolio is a graveyard of arch headstones in WebGL (three.js via React Three Fiber): bets that pay back within five years stand upright under a column of indigo light whose height is proportional to their NPV; those that never do lean, sink and crack, tinted coral. Each stone is carved with its initiative's name and verdict (procedural stone textures and inscriptions drawn on a canvas), and the scene has drifting mist, moonlight rim lighting and a camera that glides in on load. Hover or tap a stone for its name, verdict and NPV. It loads after the page, pauses when scrolled away, stays still for visitors who ask for reduced motion, and is skipped where WebGL is unavailable; the survival curve below it gives the same information as text.
+- **A landing page you can play with, where every number is the engine's.** The headline cycles through what a bet can do (pay off, stall, flatline); the survival curve tours the portfolio until you take over; a break-even race draws each sample's cumulative cash flow as you scroll to it; a verdict lab re-runs a sample through the real engine as you resolve risks or change cost and adoption (resolve fraud detection's compliance risk and it moves from Reassess to Pilot first); and a quick estimator recalculates NPV, ROI and payback as you move sliders. Going into the demo uses the browser's View Transitions API: the page cross-fades and the arch logo glides from the landing header into the dashboard sidebar; sections below the hero fade in as they scroll into view. Motion stops for visitors who ask their device for reduced motion, and the tour can be paused.
+- **Restraint over decoration.** Bordered panels without shadows; one display face (Bricolage Grotesque) for headings and figures, one text face (Figtree) for everything else, both self-hosted.
 - **Colour is never the only signal.** A colour-blindness validator rejected my first four-colour palette for the recommendations, so each verdict uses a validated shade *and* its own shape. *Do not pursue* is a small headstone.
 
 ![Evaluation page](screenshots/evaluation.png)

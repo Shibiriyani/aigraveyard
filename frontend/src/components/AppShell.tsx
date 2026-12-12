@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TransitionLink } from "./TransitionLink";
 import { usePathname, useRouter } from "next/navigation";
 import { BookOpen, Bot, Columns3, LayoutDashboard, LineChart, ListChecks, Menu, Moon, RotateCcw, SlidersHorizontal, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -8,7 +9,7 @@ import { announceWorkspaceChange, ApiError, post } from "@/lib/api";
 import { Button, cx } from "./ui";
 
 const NAV = [
-  { href: "/", label: "Overview", Icon: LayoutDashboard },
+  { href: "/overview", label: "Overview", Icon: LayoutDashboard },
   { href: "/initiatives", label: "Opportunity inventory", Icon: ListChecks },
   { href: "/financials", label: "Financial intelligence", Icon: LineChart },
   { href: "/compare", label: "Compare", Icon: Columns3 },
@@ -18,12 +19,13 @@ const NAV = [
 ];
 
 export function BrandMark({ className }: { className?: string }) {
-  // A headstone outline with a single upward tick: the projects worth keeping alive.
+  // Arch monogram: an "A" shaped like a headstone arch, with an "I" as its doorway.
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d="M5 21V9.5a7 7 0 0 1 14 0V21" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M3 21h18" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M8.5 15.5l2.6-2.6 2 2L16 12" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 120 120" className={className} aria-hidden style={{ viewTransitionName: "brand-mark" }}>
+      <path d="M26 110V58a34 34 0 0 1 68 0v52" fill="none" stroke="currentColor" strokeWidth="11" strokeLinejoin="round" />
+      <path d="M26 74h68" stroke="currentColor" strokeWidth="9" />
+      <path d="M60 88v22" stroke="var(--accent)" strokeWidth="11" />
+      <circle cx="60" cy="48" r="6" fill="var(--accent)" />
     </svg>
   );
 }
@@ -59,7 +61,7 @@ function DemoBar() {
       await post("/api/demo/reset");
       setMsg("Demo reset to the original eight sample initiatives.");
       announceWorkspaceChange();
-      router.push("/");
+      router.push("/overview");
     } catch (e) {
       setMsg(e instanceof ApiError ? e.messages.join(" ") : "Reset failed.");
     } finally {
@@ -92,13 +94,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  // The landing page has its own header and no demo workspace chrome.
+  if (path === "/") return <>{children}</>;
+  const active = (href: string) => path.startsWith(href);
 
   const nav = (
     <nav aria-label="Main" className="flex flex-col gap-0.5">
       {NAV.map(({ href, label, Icon }) => (
         <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
-          className={cx("flex items-center gap-2.5 rounded-[5px] px-2.5 py-[7px] text-[13.5px]",
+          className={cx("flex items-center gap-2.5 rounded-[8px] px-2.5 py-[7px] text-[13.5px]",
             active(href) ? "bg-panel font-semibold text-ink ring-1 ring-rule" : "text-ink-2 hover:bg-panel/60 hover:text-ink")}>
           <Icon className={cx("size-4", active(href) ? "text-accent" : "text-ink-3")} aria-hidden />
           {label}
@@ -108,13 +112,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   const brand = (
-    <Link href="/" className="flex items-start gap-2.5">
+    <TransitionLink href="/" className="flex items-start gap-2.5">
       <BrandMark className="mt-0.5 size-7 shrink-0 text-ink" />
       <span>
-        <span className="block text-[16px] leading-tight font-bold tracking-[-0.01em]">AIgraveyard</span>
+        <span className="block font-display text-[17px] leading-tight font-semibold tracking-[-0.02em]" style={{ viewTransitionName: "brand-word" }}><span className="text-accent">AI</span>graveyard</span>
         <span className="block text-[11.5px] leading-tight text-ink-3">AI Investment &amp; Opportunity Intelligence</span>
       </span>
-    </Link>
+    </TransitionLink>
   );
 
   return (

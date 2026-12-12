@@ -29,14 +29,14 @@ export function Panel({ title, aside, children, className, bodyClass }: {
   title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string; bodyClass?: string;
 }) {
   return (
-    <section className={cx("min-w-0 rounded-md border border-rule bg-panel", className)}>
+    <section className={cx("min-w-0 rounded-[14px] border border-rule bg-panel", className)}>
       {title && (
-        <div className="flex items-baseline justify-between gap-3 border-b border-rule px-4 py-2.5">
-          <h2 className="text-[13.5px] font-semibold">{title}</h2>
+        <div className="flex items-baseline justify-between gap-3 border-b border-rule px-5 py-3">
+          <h2 className="font-display text-[15px] font-semibold tracking-[-0.01em]">{title}</h2>
           {aside && <div className="text-[12.5px] text-ink-3">{aside}</div>}
         </div>
       )}
-      <div className={cx("p-4", bodyClass)}>{children}</div>
+      <div className={cx("p-5", bodyClass)}>{children}</div>
     </section>
   );
 }
@@ -45,7 +45,7 @@ export function Panel({ title, aside, children, className, bodyClass }: {
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-accent-ink border-accent hover:brightness-110",
+  primary: "bg-accent text-accent-ink border-accent hover:opacity-90",
   secondary: "bg-panel text-ink border-rule-strong hover:bg-sunk",
   ghost: "bg-transparent text-ink-2 border-transparent hover:bg-sunk hover:text-ink",
   danger: "bg-panel text-neg border-rule-strong hover:bg-sunk",
@@ -57,7 +57,7 @@ export function Button({ variant = "secondary", busy, className, children, ...re
     <button
       {...rest}
       disabled={rest.disabled || busy}
-      className={cx("inline-flex h-8 items-center gap-1.5 rounded-[5px] border px-3 text-[13px] font-medium whitespace-nowrap",
+      className={cx("inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-3 text-[13px] font-medium whitespace-nowrap",
         "disabled:cursor-not-allowed disabled:opacity-50", variants[variant], className)}
     >
       {busy && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
@@ -68,7 +68,7 @@ export function Button({ variant = "secondary", busy, className, children, ...re
 
 export function ButtonLink({ href, variant = "secondary", children, className }: { href: string; variant?: Variant; children: ReactNode; className?: string }) {
   return (
-    <Link href={href} className={cx("inline-flex h-8 items-center gap-1.5 rounded-[5px] border px-3 text-[13px] font-medium whitespace-nowrap", variants[variant], className)}>
+    <Link href={href} className={cx("inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-3 text-[13px] font-medium whitespace-nowrap", variants[variant], className)}>
       {children}
     </Link>
   );
@@ -126,7 +126,7 @@ export function RiskBadge({ level }: { level: RiskLevel | null | undefined }) {
 
 export function SampleTag() {
   return (
-    <span title="Fictional sample data" className="rounded-[3px] border border-rule-strong px-1 py-px text-[11px] text-ink-3">
+    <span title="Fictional sample data" className="rounded-[5px] border border-rule-strong px-1 py-px text-[11px] text-ink-3">
       Sample
     </span>
   );
@@ -167,7 +167,7 @@ export function Metric({ label, value, sub, tone, term }: { label: string; value
   return (
     <div className="min-w-0">
       <div className="text-[12.5px] text-ink-2">{term ? <TermLabel k={term}>{label}</TermLabel> : label}</div>
-      <div className={cx("num mt-0.5 text-[22px] leading-tight font-semibold tracking-[-0.01em]", tone === "neg" && "text-neg", tone === "muted" && "text-ink-3")}>{value}</div>
+      <div className={cx("num mt-1 font-display text-[24px] leading-tight font-semibold tracking-[-0.02em]", tone === "neg" && "text-neg", tone === "muted" && "text-ink-3")}>{value}</div>
       {sub && <div className="mt-0.5 text-[12px] text-ink-3">{sub}</div>}
     </div>
   );
@@ -238,18 +238,18 @@ export function Field({ label, hint, error, children, htmlFor, term }: {
 }
 
 export const inputClass =
-  "h-9 w-full rounded-[5px] border border-rule-strong bg-panel px-2.5 text-[13.5px] text-ink placeholder:text-ink-3 aria-[invalid=true]:border-neg";
+  "h-9 w-full rounded-[8px] border border-rule-strong bg-panel px-2.5 text-[13.5px] text-ink placeholder:text-ink-3 aria-[invalid=true]:border-neg";
 export const textareaClass =
-  "min-h-[84px] w-full rounded-[5px] border border-rule-strong bg-panel px-2.5 py-2 text-[13.5px] text-ink placeholder:text-ink-3 aria-[invalid=true]:border-neg";
+  "min-h-[84px] w-full rounded-[8px] border border-rule-strong bg-panel px-2.5 py-2 text-[13.5px] text-ink placeholder:text-ink-3 aria-[invalid=true]:border-neg";
 
 export function Segmented<T extends string | number>({ value, options, onChange, label }: {
   value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-[5px] border border-rule-strong bg-panel p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-[8px] border border-rule-strong bg-panel p-0.5">
       {options.map((o) => (
         <button key={String(o.value)} role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-          className={cx("h-7 rounded-[4px] px-2.5 text-[12.5px]", value === o.value ? "bg-ink text-page font-medium" : "text-ink-2 hover:text-ink")}>
+          className={cx("h-7 rounded-[6px] px-2.5 text-[12.5px]", value === o.value ? "bg-ink text-page font-medium" : "text-ink-2 hover:text-ink")}>
           {o.label}
         </button>
       ))}

@@ -30,14 +30,14 @@ from app.errors import Unprocessable
 from app.services import initiatives as svc
 from app.services import portfolio, scenarios
 
-INK = colors.HexColor("#171c20")
-INK2 = colors.HexColor("#4b545b")
-INK3 = colors.HexColor("#6a737a")
-RULE = colors.HexColor("#d9ddd7")
-MOSS = colors.HexColor("#46651c")
-SOFT = colors.HexColor("#eef0ec")
-BLUE = colors.HexColor("#257de0")
-NEG = colors.HexColor("#b42318")
+INK = colors.HexColor("#101828")
+INK2 = colors.HexColor("#475467")
+INK3 = colors.HexColor("#5d6679")
+RULE = colors.HexColor("#e4e7ec")
+SOFT = colors.HexColor("#eeeefe")
+BLUE = colors.HexColor("#4644ee")  # indigo: net inflow years
+CORAL = colors.HexColor("#e4572e")  # coral: net outflow years
+NEG = colors.HexColor("#c4320a")
 
 NA = "n/a"
 
@@ -121,7 +121,7 @@ def cash_flow_chart(cash_flows: list[float]) -> Drawing:
     c.bars[0].strokeColor = None
     for i, v in enumerate(cash_flows):
         if v < 0:
-            c.bars[(0, i)].fillColor = colors.HexColor("#93bdec")
+            c.bars[(0, i)].fillColor = CORAL
     d.add(c)
     y0 = c.y + c.height * (0 - c.valueAxis.valueMin) / (c.valueAxis.valueMax - c.valueAxis.valueMin)
     d.add(Line(c.x, y0, c.x + c.width, y0, strokeColor=INK3, strokeWidth=0.6))
